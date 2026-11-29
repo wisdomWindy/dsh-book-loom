@@ -208,7 +208,7 @@ async function request(runtime, method, url, body = '', extraHeaders = {}) {
   Object.assign(stream, { method, url, headers: { host: '127.0.0.1', ...extraHeaders }, socket: { remoteAddress: '127.0.0.1' } })
   let status = 0; let text = ''
   const response = { writableEnded: false, writeHead(value) { status = value }, end(value = '') { text += value; this.writableEnded = true } }
-  await handleRequest(runtime, stream, response)
+  await handleRequest({ origin: '' }, runtime, stream, response)
   return { status, body: JSON.parse(text) }
 }
 

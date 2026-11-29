@@ -4,6 +4,7 @@ import test from 'node:test'
 
 const entry = await fs.readFile(new URL('../src/client-entry.js', import.meta.url), 'utf8')
 const source = await fs.readFile(new URL('../src/client-app.jsx', import.meta.url), 'utf8')
+const plugin = await fs.readFile(new URL('../src/entry-panel.jsx', import.meta.url), 'utf8')
 const styles = await fs.readFile(new URL('../src/styles.js', import.meta.url), 'utf8')
 const graphUtils = await import('../src/graph-utils.js')
 const manifest = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'))
@@ -21,10 +22,10 @@ test('client loader, manifest, and DSH main-panel contracts stay aligned', () =>
   })
   assert.match(entry, /id: '@local\/dsh-book-loom'/)
   assert.match(entry, /__BOOK_LOOM_REACT__/)
-  assert.match(source, /ctx\.slots\.inject\('main'/)
-  assert.match(source, /name: 'main', key: 'book-loom'/)
-  assert.match(source, /ctx\.slots\.inject\('sidebar\.panellist'/)
-  assert.match(source, /name: 'sidebar\.panellist', id: 'book-loom'/)
+  assert.match(plugin, /ctx\.slots\.inject\('main'/)
+  assert.match(plugin, /name: 'main', key: 'book-loom'/)
+  assert.match(plugin, /ctx\.slots\.inject\('sidebar\.panellist'/)
+  assert.match(plugin, /name: 'sidebar\.panellist', id: 'book-loom'/)
 })
 
 test('client has error containment, progressive reveal, and both graph renderers', () => {

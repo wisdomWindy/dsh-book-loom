@@ -18,39 +18,6 @@ const DEFAULT_PROFILE = PROFILE_PRESETS.theory
 const DEFAULT_ANNOTATION_COLORS = { highlight: 'brand', underline: 'success', comment: 'warning', concept: 'error' }
 const BUILD_MARK = '0.2.4'
 
-export function createBookLoomPlugin() {
-  const inject = ['slots', 'layout']
-  function apply(ctx) {
-    installStyles(ctx)
-    ctx.slots.inject('main', () => {
-      const dispose = ctx.slots.register({ name: 'main', key: 'book-loom' }, () => <PanelFrame />)
-      return () => { ctx.layout.selectPanel(null); dispose() }
-    })
-    ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-      name: 'sidebar.panellist', id: 'book-loom', order: 24, label: '书脉',
-    }, ({ size }) => <BookOpenText size={size} />))
-  }
-  return { inject, apply }
-}
-
-// 面板主区只作为入口：内嵌同源托管的独立 HTML 互动页（/ui），工作台与原文阅读器都在该页内。
-// 主帧持有原生落盘通道（dshDesktop.fileActions.save）；iframe 与主帧同源，加载后把该通道注入 iframe，
-// 作为后端 fs 落盘不可用时的兜底；web/离线场景再回退浏览器锚点下载。
-function PanelFrame() {
-  const iframeRef = useRef(null)
-  const exposeSaveBridge = () => {
-    const win = iframeRef.current?.contentWindow
-    if (!win) return
-    const desktop = window.dshDesktop?.fileActions
-    win.__bookLoomSave = typeof desktop?.save === 'function' ? desktop.save.bind(desktop) : undefined
-  }
-  return (
-    <div className="bl-panel-frame">
-      <iframe ref={iframeRef} className="bl-panel-frame-iframe" src={`${API}/ui`} title="书脉 BookLoom 互动网页" onLoad={exposeSaveBridge} />
-    </div>
-  )
-}
-
 class BookLoomBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null } }
   static getDerivedStateFromError(error) { return { error } }
@@ -656,9 +623,4 @@ async function api(path, options = {}) {
   const payload = await response.json().catch(() => ({ success: false, code: 'INVALID_RESPONSE', message: `HTTP ${response.status}` }))
   if (!response.ok || !payload.success) { const error = new Error(payload.message || `HTTP ${response.status}`); error.code = payload.code; error.data = payload.data; throw error }
   return payload.data
-}
-
-function installStyles(ctx) {
-  const style = document.createElement('style'); style.dataset.bookLoom = 'true'; style.textContent = STYLES; document.head.append(style)
-  ctx.effect(() => () => style.remove(), 'dsh-book-loom: styles')
 }
