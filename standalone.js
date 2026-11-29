@@ -23693,6 +23693,14 @@
     ["path", { d: "M15 3v18", key: "14nvp0" }]
   ]);
 
+  // node_modules/lucide-react/dist/esm/icons/file-down.js
+  var FileDown = createLucideIcon("FileDown", [
+    ["path", { d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", key: "1rqfz7" }],
+    ["path", { d: "M14 2v4a2 2 0 0 0 2 2h4", key: "tnqrlb" }],
+    ["path", { d: "M12 18v-6", key: "17g6i2" }],
+    ["path", { d: "m9 15 3 3 3-3", key: "1npd3o" }]
+  ]);
+
   // node_modules/lucide-react/dist/esm/icons/file-up.js
   var FileUp = createLucideIcon("FileUp", [
     ["path", { d: "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z", key: "1rqfz7" }],
@@ -24831,8 +24839,8 @@
     }
   };
   function BookLoomApp() {
-    const [state, setState] = useState({ books: [], jobs: [], capabilities: {} });
-    const [book, setBook] = useState(null);
+    const [state, setState] = useState(() => window.__BOOK_LOOM_STATE__ || { books: [], jobs: [], capabilities: {} });
+    const [book, setBook] = useState(() => window.__BOOK_LOOM_BOOK__ || null);
     const [preview, setPreview] = useState(null);
     const [view, setView] = useState("chapters");
     const [selected, setSelected] = useState(null);
@@ -24852,9 +24860,31 @@
       return next;
     }, []);
     useEffect(() => {
-      refresh().catch((reason) => setError(messageOf(reason)));
-    }, [refresh]);
+      if (window.__BOOK_LOOM_EMBEDDED__) return;
+      let cancelled = false;
+      (async () => {
+        const next = await api("/state");
+        if (cancelled) return;
+        setState(next);
+        const id = routeBookId();
+        if (id) {
+          const target = next.books.find((item) => item.id === id);
+          if (target) {
+            const full = await api(`/books/${encodeURIComponent(id)}`);
+            if (cancelled) return;
+            setBook(full);
+            setView(full.profile?.primaryView || DEFAULT_PROFILE.primaryView);
+          }
+        }
+      }).catch((reason) => {
+        if (!cancelled) setError(messageOf(reason));
+      });
+      return () => {
+        cancelled = true;
+      };
+    }, []);
     useEffect(() => {
+      if (window.__BOOK_LOOM_EMBEDDED__) return;
       if (!state.jobs.some((job) => job.status === "running")) return;
       refreshTimer.current = window.setInterval(async () => {
         try {
@@ -24874,6 +24904,7 @@
         setSelected(null);
         setError("");
         setView(next.profile?.primaryView || DEFAULT_PROFILE.primaryView);
+        history.replaceState(null, "", `${API}/ui/${encodeURIComponent(id)}`);
       } catch (reason) {
         setError(messageOf(reason));
       }
@@ -24955,7 +24986,8 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
     return /* @__PURE__ */ React.createElement("main", { className: `bl-shell ${pathMode ? "path-open" : ""}`, "data-build": BUILD_MARK }, /* @__PURE__ */ React.createElement("header", { className: "bl-toolbar" }, /* @__PURE__ */ React.createElement("button", { className: "bl-book-button", onClick: () => {
       setBook(null);
       setSelected(null);
-    }, title: "\u8FD4\u56DE\u4E66\u5E93" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 18 }), /* @__PURE__ */ React.createElement("span", null, book.title), /* @__PURE__ */ React.createElement(ChevronDown, { size: 14 })), /* @__PURE__ */ React.createElement("nav", { className: "bl-view-tabs", "aria-label": "\u89C6\u56FE" }, visibleViews.map((key) => /* @__PURE__ */ React.createElement("button", { key, className: activeView === key ? "active" : "", onClick: () => setView(key), title: VIEW_LABELS[key], "aria-label": VIEW_LABELS[key] }, viewIcon(key), /* @__PURE__ */ React.createElement("span", null, VIEW_LABELS[key])))), /* @__PURE__ */ React.createElement("label", { className: "bl-search" }, /* @__PURE__ */ React.createElement(Search, { size: 16 }), /* @__PURE__ */ React.createElement("input", { value: query, onChange: (event) => setQuery(event.target.value), placeholder: "\u641C\u7D22\u7AE0\u8282\u3001\u6982\u5FF5\u6216\u539F\u6587" })), /* @__PURE__ */ React.createElement("button", { className: `bl-icon-command ${pathMode ? "active" : ""}`, onClick: () => setPathMode((value) => !value), title: "\u8DEF\u5F84\u6A21\u5F0F", "aria-label": "\u8DEF\u5F84\u6A21\u5F0F" }, /* @__PURE__ */ React.createElement(Focus, { size: 17 })), /* @__PURE__ */ React.createElement("button", { className: `bl-icon-command ${settingsOpen ? "active" : ""}`, onClick: () => setSettingsOpen((value) => !value), title: "\u6279\u6CE8\u8BBE\u7F6E", "aria-label": "\u6279\u6CE8\u8BBE\u7F6E" }, /* @__PURE__ */ React.createElement(Settings2, { size: 17 })), /* @__PURE__ */ React.createElement(ProgressControl, { book, onChange: async (progress, progressiveReveal) => {
+      history.replaceState(null, "", `${API}/ui`);
+    }, title: "\u8FD4\u56DE\u4E66\u5E93" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 18 }), /* @__PURE__ */ React.createElement("span", null, book.title), /* @__PURE__ */ React.createElement(ChevronDown, { size: 14 })), /* @__PURE__ */ React.createElement("nav", { className: "bl-view-tabs", "aria-label": "\u89C6\u56FE" }, visibleViews.map((key) => /* @__PURE__ */ React.createElement("button", { key, className: activeView === key ? "active" : "", onClick: () => setView(key), title: VIEW_LABELS[key], "aria-label": VIEW_LABELS[key] }, viewIcon(key), /* @__PURE__ */ React.createElement("span", null, VIEW_LABELS[key])))), /* @__PURE__ */ React.createElement("label", { className: "bl-search" }, /* @__PURE__ */ React.createElement(Search, { size: 16 }), /* @__PURE__ */ React.createElement("input", { value: query, onChange: (event) => setQuery(event.target.value), placeholder: "\u641C\u7D22\u7AE0\u8282\u3001\u6982\u5FF5\u6216\u539F\u6587" })), /* @__PURE__ */ React.createElement("button", { className: `bl-icon-command ${pathMode ? "active" : ""}`, onClick: () => setPathMode((value) => !value), title: "\u8DEF\u5F84\u6A21\u5F0F", "aria-label": "\u8DEF\u5F84\u6A21\u5F0F" }, /* @__PURE__ */ React.createElement(Focus, { size: 17 })), !window.__BOOK_LOOM_EMBEDDED__ && /* @__PURE__ */ React.createElement("button", { className: "bl-icon-command", onClick: () => downloadExport(book.id), title: "\u5BFC\u51FA\u79BB\u7EBF HTML \u7F51\u9875", "aria-label": "\u5BFC\u51FA\u79BB\u7EBF HTML \u7F51\u9875" }, /* @__PURE__ */ React.createElement(FileDown, { size: 17 })), /* @__PURE__ */ React.createElement("button", { className: `bl-icon-command ${settingsOpen ? "active" : ""}`, onClick: () => setSettingsOpen((value) => !value), title: "\u6279\u6CE8\u8BBE\u7F6E", "aria-label": "\u6279\u6CE8\u8BBE\u7F6E" }, /* @__PURE__ */ React.createElement(Settings2, { size: 17 })), /* @__PURE__ */ React.createElement(ProgressControl, { book, onChange: async (progress, progressiveReveal) => {
       const userState = await api(`/books/${book.id}/progress`, { method: "POST", body: { progress, progressiveReveal } });
       setBook((current) => ({ ...current, userState }));
     } })), pathMode && /* @__PURE__ */ React.createElement(PathControls, { book, draft: pathDraft, result: pathResult, onChange: setPathDraft, onClose: () => setPathMode(false) }), settingsOpen && /* @__PURE__ */ React.createElement(AnnotationSettings, { colors: book.userState?.annotationColors || DEFAULT_ANNOTATION_COLORS, onChange: async (annotationColors) => {
@@ -25519,6 +25551,18 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
   }
   function messageOf(reason) {
     return reason?.message || String(reason || "\u672A\u77E5\u9519\u8BEF");
+  }
+  function routeBookId() {
+    const match = window.location.pathname.match(/\/ui\/([^/?#]+)/);
+    return match ? decodeURIComponent(match[1]) : "";
+  }
+  function downloadExport(id) {
+    const anchor = document.createElement("a");
+    anchor.href = `${API}/books/${encodeURIComponent(id)}/export.html`;
+    anchor.download = "";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
   }
   async function api(path, options = {}) {
     const init = { method: options.method || "GET", headers: {} };

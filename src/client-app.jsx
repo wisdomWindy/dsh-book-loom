@@ -1,7 +1,7 @@
 const React = require('react')
 import {
   AlignLeft, BookOpen, BookOpenText, Check, ChevronDown, ChevronRight, CircleAlert,
-  Cloud, Columns3, FileUp, Focus, GitFork, GitMerge, Highlighter, LoaderCircle,
+  Cloud, Columns3, FileDown, FileUp, Focus, GitFork, GitMerge, Highlighter, LoaderCircle,
   Maximize2, Network, PanelBottomOpen, Pencil, Scissors, Search, Settings2, Sparkles, Trash2,
   Underline, Waypoints, X,
 } from 'lucide-react'
@@ -53,8 +53,8 @@ class BookLoomBoundary extends React.Component {
 }
 
 export function BookLoomApp() {
-  const [state, setState] = useState({ books: [], jobs: [], capabilities: {} })
-  const [book, setBook] = useState(null)
+  const [state, setState] = useState(() => window.__BOOK_LOOM_STATE__ || { books: [], jobs: [], capabilities: {} })
+  const [book, setBook] = useState(() => window.__BOOK_LOOM_BOOK__ || null)
   const [preview, setPreview] = useState(null)
   const [view, setView] = useState('chapters')
   const [selected, setSelected] = useState(null)
@@ -75,8 +75,28 @@ export function BookLoomApp() {
     return next
   }, [])
 
-  useEffect(() => { refresh().catch((reason) => setError(messageOf(reason))) }, [refresh])
   useEffect(() => {
+    if (window.__BOOK_LOOM_EMBEDDED__) return
+    let cancelled = false
+    ;(async () => {
+      const next = await api('/state')
+      if (cancelled) return
+      setState(next)
+      const id = routeBookId()
+      if (id) {
+        const target = next.books.find((item) => item.id === id)
+        if (target) {
+          const full = await api(`/books/${encodeURIComponent(id)}`)
+          if (cancelled) return
+          setBook(full)
+          setView(full.profile?.primaryView || DEFAULT_PROFILE.primaryView)
+        }
+      }
+    }).catch((reason) => { if (!cancelled) setError(messageOf(reason)) })
+    return () => { cancelled = true }
+  }, [])
+  useEffect(() => {
+    if (window.__BOOK_LOOM_EMBEDDED__) return
     if (!state.jobs.some((job) => job.status === 'running')) return
     refreshTimer.current = window.setInterval(async () => {
       try {
@@ -93,6 +113,7 @@ export function BookLoomApp() {
       const next = await api(`/books/${encodeURIComponent(id)}`)
       setBook(next); setSelected(null); setError('')
       setView(next.profile?.primaryView || DEFAULT_PROFILE.primaryView)
+      history.replaceState(null, '', `${API}/ui/${encodeURIComponent(id)}`)
     } catch (reason) { setError(messageOf(reason)) }
   }, [])
 
@@ -159,12 +180,15 @@ export function BookLoomApp() {
 
   return <main className={`bl-shell ${pathMode ? 'path-open' : ''}`} data-build={BUILD_MARK}>
     <header className="bl-toolbar">
-      <button className="bl-book-button" onClick={() => { setBook(null); setSelected(null) }} title="返回书库"><BookOpen size={18} /><span>{book.title}</span><ChevronDown size={14} /></button>
+      <button className="bl-book-button" onClick={() => { setBook(null); setSelected(null); history.replaceState(null, '', `${API}/ui`) }} title="返回书库"><BookOpen size={18} /><span>{book.title}</span><ChevronDown size={14} /></button>
       <nav className="bl-view-tabs" aria-label="视图">
         {visibleViews.map((key) => <button key={key} className={activeView === key ? 'active' : ''} onClick={() => setView(key)} title={VIEW_LABELS[key]} aria-label={VIEW_LABELS[key]}>{viewIcon(key)}<span>{VIEW_LABELS[key]}</span></button>)}
       </nav>
       <label className="bl-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索章节、概念或原文" /></label>
       <button className={`bl-icon-command ${pathMode ? 'active' : ''}`} onClick={() => setPathMode((value) => !value)} title="路径模式" aria-label="路径模式"><Focus size={17} /></button>
+      {!window.__BOOK_LOOM_EMBEDDED__ && (
+        <button className="bl-icon-command" onClick={() => downloadExport(book.id)} title="导出离线 HTML 网页" aria-label="导出离线 HTML 网页"><FileDown size={17} /></button>
+      )}
       <button className={`bl-icon-command ${settingsOpen ? 'active' : ''}`} onClick={() => setSettingsOpen((value) => !value)} title="批注设置" aria-label="批注设置"><Settings2 size={17} /></button>
       <ProgressControl book={book} onChange={async (progress, progressiveReveal) => {
         const userState = await api(`/books/${book.id}/progress`, { method: 'POST', body: { progress, progressiveReveal } })
@@ -575,6 +599,20 @@ function viewIcon(key) {
 }
 function cssToken(name, element = document.documentElement) { const style = getComputedStyle(element); return style.getPropertyValue(name).trim() || style.color }
 function messageOf(reason) { return reason?.message || String(reason || '未知错误') }
+
+function routeBookId() {
+  const match = window.location.pathname.match(/\/ui\/([^/?#]+)/)
+  return match ? decodeURIComponent(match[1]) : ''
+}
+
+function downloadExport(id) {
+  const anchor = document.createElement('a')
+  anchor.href = `${API}/books/${encodeURIComponent(id)}/export.html`
+  anchor.download = ''
+  document.body.append(anchor)
+  anchor.click()
+  anchor.remove()
+}
 
 async function api(path, options = {}) {
   const init = { method: options.method || 'GET', headers: {} }
