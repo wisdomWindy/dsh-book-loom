@@ -8,10 +8,17 @@ const styles = await fs.readFile(new URL('../src/styles.js', import.meta.url), '
 const graphUtils = await import('../src/graph-utils.js')
 const manifest = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'))
 
+const EXPECTED_DSH_RANGE = '>=0.2.2-rc.3 <0.5.0'
+
 test('client loader, manifest, and DSH main-panel contracts stay aligned', () => {
   assert.equal(manifest.name, '@local/dsh-book-loom')
-  assert.equal(manifest.engines.dsh, '0.2.2-rc.3')
-  assert.deepEqual(manifest.dsh.compatibility.dshReleases, { '0.2.2-rc.3': 'compatible' })
+  assert.equal(manifest.dsh.manifestVersion, 1)
+  assert.equal(manifest.engines.dsh, EXPECTED_DSH_RANGE)
+  assert.deepEqual(manifest.dsh.compatibility, {
+    dsh: EXPECTED_DSH_RANGE,
+    node: '>=22.13.0',
+    profiles: ['desktop', 'web'],
+  })
   assert.match(entry, /id: '@local\/dsh-book-loom'/)
   assert.match(entry, /__BOOK_LOOM_REACT__/)
   assert.match(source, /ctx\.slots\.inject\('main'/)

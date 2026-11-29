@@ -27,16 +27,20 @@
   ],
   "engines": {
     "node": ">=22.13.0",
-    "dsh": "0.2.2-rc.3"
+    "dsh": ">=0.2.2-rc.3 <0.5.0"
   },
   "dsh": {
+    "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
     "compatibility": {
-      "dshReleases": {
-        "0.2.2-rc.3": "compatible"
-      }
+      "dsh": ">=0.2.2-rc.3 <0.5.0",
+      "node": ">=22.13.0",
+      "profiles": [
+        "desktop",
+        "web"
+      ]
     },
     "client": {
       "platform": "web",
