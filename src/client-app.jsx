@@ -23,7 +23,7 @@ export function createBookLoomPlugin() {
   function apply(ctx) {
     installStyles(ctx)
     ctx.slots.inject('main', () => {
-      const dispose = ctx.slots.register({ name: 'main', key: 'book-loom' }, (props) => <BookLoomBoundary ctx={ctx} {...props} />)
+      const dispose = ctx.slots.register({ name: 'main', key: 'book-loom' }, () => <PanelFrame />)
       return () => { ctx.layout.selectPanel(null); dispose() }
     })
     ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
@@ -31,6 +31,15 @@ export function createBookLoomPlugin() {
     }, ({ size }) => <BookOpenText size={size} />))
   }
   return { inject, apply }
+}
+
+// 面板主区只作为入口：内嵌同源托管的独立 HTML 互动页（/ui），工作台与原文阅读器都在该页内。
+function PanelFrame() {
+  return (
+    <div className="bl-panel-frame">
+      <iframe className="bl-panel-frame-iframe" src={`${API_PREFIX}/ui`} title="书脉 BookLoom 互动网页" />
+    </div>
+  )
 }
 
 class BookLoomBoundary extends React.Component {
@@ -43,7 +52,7 @@ class BookLoomBoundary extends React.Component {
   }
 }
 
-function BookLoomApp() {
+export function BookLoomApp() {
   const [state, setState] = useState({ books: [], jobs: [], capabilities: {} })
   const [book, setBook] = useState(null)
   const [preview, setPreview] = useState(null)
@@ -348,24 +357,30 @@ function nodeClass(selected, id, currentReadingId) {
 
 /** 层级树：按标题层级分列缩进，父子以结构边相连；parentId 缺失时退化为缩进列。 */
 function TreeView({ chapters, selected, currentReadingId, onSelect }) {
+  const ROW_H = 44
   const rows = chapters.map((chapter, index) => {
     const level = Math.max(1, chapter.level || 1)
-    const y = 56 + index * Math.min(66, (GRAPH_H - 100) / Math.max(1, chapters.length))
-    return { chapter, x: 100 + (level - 1) * 168, y }
+    const y = 32 + index * ROW_H
+    return { chapter, x: 90 + (level - 1) * 150, y }
   })
   const byId = new Map(rows.map((row) => [row.chapter.id, row]))
-  return <svg className="bl-graph" viewBox={`0 0 ${GRAPH_W} ${GRAPH_H}`} role="img" aria-label="层级树">
-    {rows.map((row) => {
-      const parent = row.chapter.parentId ? byId.get(row.chapter.parentId) : null
-      return parent ? <line key={`e-${row.chapter.id}`} className="bl-edge structure" x1={parent.x} y1={parent.y} x2={row.x} y2={row.y} /> : null
-    })}
-    {rows.map((row) => (
-      <g key={row.chapter.id} className={nodeClass(selected, row.chapter.id, currentReadingId)} transform={`translate(${row.x} ${row.y})`} role="button" tabIndex={0}
-        onClick={() => onSelect({ kind: 'chapter', id: row.chapter.id })} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') onSelect({ kind: 'chapter', id: row.chapter.id }) }}>
-        <circle r={10} /><text y={16}>{row.chapter.title}</text>
-      </g>
-    ))}
-  </svg>
+  const treeHeight = 32 + rows.length * ROW_H + 20
+  return (
+    <div className="bl-tree-scroll">
+      <svg className="bl-graph" width={GRAPH_W} height={treeHeight} role="img" aria-label="层级树">
+        {rows.map((row) => {
+          const parent = row.chapter.parentId ? byId.get(row.chapter.parentId) : null
+          return parent ? <line key={`e-${row.chapter.id}`} className="bl-edge structure" x1={parent.x} y1={parent.y} x2={row.x} y2={row.y} /> : null
+        })}
+        {rows.map((row) => (
+          <g key={row.chapter.id} className={nodeClass(selected, row.chapter.id, currentReadingId)} transform={`translate(${row.x} ${row.y})`} role="button" tabIndex={0}
+            onClick={() => onSelect({ kind: 'chapter', id: row.chapter.id })} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') onSelect({ kind: 'chapter', id: row.chapter.id }) }}>
+            <circle r={10} /><text y={16}>{row.chapter.title}</text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  )
 }
 
 /** 时间轴：章节沿横轴均布，节点上下交替，结构边沿轴承接。 */
@@ -501,7 +516,10 @@ function SearchResults({ results, onSelect }) {
 
 function visibleChapters(book) {
   if (book.userState?.progressiveReveal === false) return book.chapters
-  const count = Math.max(1, Math.ceil(book.chapters.length * (book.userState?.progress || 0)))
+  const progress = book.userState?.progress || 0
+  // 尚未开始阅读时（进度 0）先展示完整结构地图，避免中间画布只剩一个节点；有进度后再渐进揭示。
+  if (progress <= 0) return book.chapters
+  const count = Math.max(1, Math.ceil(book.chapters.length * progress))
   return book.chapters.slice(0, count)
 }
 

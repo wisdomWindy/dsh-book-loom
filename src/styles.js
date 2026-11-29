@@ -8,4 +8,6 @@ export const STYLES = String.raw`
 @media(prefers-reduced-motion:reduce){.bl-reader,.bl-toggle span:after,.bl-edge,.bl-node{transition:none}.bl-spin,.bl-node.reading circle{animation:none}.bl-reader-content{scroll-behavior:auto}}
 .bl-path-controls{position:relative;top:auto;left:auto;transform:none;margin:6px auto}.bl-shell.path-open .bl-workspace{height:calc(100% - 106px)}
 @media(max-width:720px){.bl-shell.path-open .bl-workspace{height:calc(100% - 154px)}}
+.bl-panel-frame{width:100%;height:100%;min-width:0;min-height:0}.bl-panel-frame-iframe{width:100%;height:100%;border:0;background:var(--dsw-alias-bg-base)}
+.bl-tree-scroll{width:100%;height:100%;overflow:auto;min-width:0;min-height:0}.bl-tree-scroll .bl-graph{display:block;width:max-content;min-width:100%;height:auto}
 `

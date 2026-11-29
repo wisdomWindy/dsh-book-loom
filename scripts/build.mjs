@@ -1,4 +1,5 @@
 import { build } from 'esbuild'
-import { buildOptions } from './esbuild-config.mjs'
+import { buildOptions, standaloneOptions } from './esbuild-config.mjs'
 
 await build(buildOptions)
+await build(standaloneOptions)

@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 
-const roots = ['index.js', 'client.js', 'lib', 'scripts', 'test']
+const roots = ['index.js', 'client.js', 'standalone.js', 'lib', 'scripts', 'test']
 const files = roots.flatMap((root) => collect(root)).filter((file) => /\.(?:js|mjs)$/.test(file))
 for (const file of files) {
   const result = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' })

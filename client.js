@@ -1450,6 +1450,8 @@
 @media(prefers-reduced-motion:reduce){.bl-reader,.bl-toggle span:after,.bl-edge,.bl-node{transition:none}.bl-spin,.bl-node.reading circle{animation:none}.bl-reader-content{scroll-behavior:auto}}
 .bl-path-controls{position:relative;top:auto;left:auto;transform:none;margin:6px auto}.bl-shell.path-open .bl-workspace{height:calc(100% - 106px)}
 @media(max-width:720px){.bl-shell.path-open .bl-workspace{height:calc(100% - 154px)}}
+.bl-panel-frame{width:100%;height:100%;min-width:0;min-height:0}.bl-panel-frame-iframe{width:100%;height:100%;border:0;background:var(--dsw-alias-bg-base)}
+.bl-tree-scroll{width:100%;height:100%;overflow:auto;min-width:0;min-height:0}.bl-tree-scroll .bl-graph{display:block;width:max-content;min-width:100%;height:auto}
 `;
     }
   });
@@ -1543,6 +1545,7 @@
   // src/client-app.jsx
   var client_app_exports = {};
   __export(client_app_exports, {
+    BookLoomApp: () => BookLoomApp,
     createBookLoomPlugin: () => createBookLoomPlugin
   });
   function createBookLoomPlugin() {
@@ -1550,7 +1553,7 @@
     function apply(ctx) {
       installStyles(ctx);
       ctx.slots.inject("main", () => {
-        const dispose = ctx.slots.register({ name: "main", key: "book-loom" }, (props) => /* @__PURE__ */ React.createElement(BookLoomBoundary, { ctx, ...props }));
+        const dispose = ctx.slots.register({ name: "main", key: "book-loom" }, () => /* @__PURE__ */ React.createElement(PanelFrame, null));
         return () => {
           ctx.layout.selectPanel(null);
           dispose();
@@ -1564,6 +1567,9 @@
       }, ({ size }) => /* @__PURE__ */ React.createElement(BookOpenText, { size })));
     }
     return { inject, apply };
+  }
+  function PanelFrame() {
+    return /* @__PURE__ */ React.createElement("div", { className: "bl-panel-frame" }, /* @__PURE__ */ React.createElement("iframe", { className: "bl-panel-frame-iframe", src: `${API_PREFIX}/ui`, title: "\u4E66\u8109 BookLoom \u4E92\u52A8\u7F51\u9875" }));
   }
   function BookLoomApp() {
     const [state, setState] = useState({ books: [], jobs: [], capabilities: {} });
@@ -1963,13 +1969,15 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
     return `bl-node ${selected?.id === id ? "selected" : ""} ${currentReadingId === id ? "reading" : ""}`;
   }
   function TreeView({ chapters, selected, currentReadingId, onSelect }) {
+    const ROW_H = 44;
     const rows = chapters.map((chapter, index2) => {
       const level = Math.max(1, chapter.level || 1);
-      const y = 56 + index2 * Math.min(66, (GRAPH_H - 100) / Math.max(1, chapters.length));
-      return { chapter, x: 100 + (level - 1) * 168, y };
+      const y = 32 + index2 * ROW_H;
+      return { chapter, x: 90 + (level - 1) * 150, y };
     });
     const byId = new Map(rows.map((row) => [row.chapter.id, row]));
-    return /* @__PURE__ */ React.createElement("svg", { className: "bl-graph", viewBox: `0 0 ${GRAPH_W} ${GRAPH_H}`, role: "img", "aria-label": "\u5C42\u7EA7\u6811" }, rows.map((row) => {
+    const treeHeight = 32 + rows.length * ROW_H + 20;
+    return /* @__PURE__ */ React.createElement("div", { className: "bl-tree-scroll" }, /* @__PURE__ */ React.createElement("svg", { className: "bl-graph", width: GRAPH_W, height: treeHeight, role: "img", "aria-label": "\u5C42\u7EA7\u6811" }, rows.map((row) => {
       const parent = row.chapter.parentId ? byId.get(row.chapter.parentId) : null;
       return parent ? /* @__PURE__ */ React.createElement("line", { key: `e-${row.chapter.id}`, className: "bl-edge structure", x1: parent.x, y1: parent.y, x2: row.x, y2: row.y }) : null;
     }), rows.map((row) => /* @__PURE__ */ React.createElement(
@@ -1987,7 +1995,7 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
       },
       /* @__PURE__ */ React.createElement("circle", { r: 10 }),
       /* @__PURE__ */ React.createElement("text", { y: 16 }, row.chapter.title)
-    )));
+    ))));
   }
   function TimelineView({ chapters, selected, currentReadingId, onSelect }) {
     const count = chapters.length;
@@ -2181,7 +2189,9 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
   }
   function visibleChapters(book) {
     if (book.userState?.progressiveReveal === false) return book.chapters;
-    const count = Math.max(1, Math.ceil(book.chapters.length * (book.userState?.progress || 0)));
+    const progress = book.userState?.progress || 0;
+    if (progress <= 0) return book.chapters;
+    const count = Math.max(1, Math.ceil(book.chapters.length * progress));
     return book.chapters.slice(0, count);
   }
   function resolveSelection(book, selected) {
