@@ -37,7 +37,7 @@ export function createBookLoomPlugin() {
 function PanelFrame() {
   return (
     <div className="bl-panel-frame">
-      <iframe className="bl-panel-frame-iframe" src={`${API_PREFIX}/ui`} title="书脉 BookLoom 互动网页" />
+      <iframe className="bl-panel-frame-iframe" src={`${API}/ui`} title="书脉 BookLoom 互动网页" />
     </div>
   )
 }

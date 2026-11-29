@@ -1584,7 +1584,7 @@
     return { inject, apply };
   }
   function PanelFrame() {
-    return /* @__PURE__ */ React.createElement("div", { className: "bl-panel-frame" }, /* @__PURE__ */ React.createElement("iframe", { className: "bl-panel-frame-iframe", src: `${API_PREFIX}/ui`, title: "\u4E66\u8109 BookLoom \u4E92\u52A8\u7F51\u9875" }));
+    return /* @__PURE__ */ React.createElement("div", { className: "bl-panel-frame" }, /* @__PURE__ */ React.createElement("iframe", { className: "bl-panel-frame-iframe", src: `${API}/ui`, title: "\u4E66\u8109 BookLoom \u4E92\u52A8\u7F51\u9875" }));
   }
   function BookLoomApp() {
     const [state, setState] = useState(() => window.__BOOK_LOOM_STATE__ || { books: [], jobs: [], capabilities: {} });
