@@ -92,7 +92,7 @@ export function BookLoomApp() {
           setView(full.profile?.primaryView || DEFAULT_PROFILE.primaryView)
         }
       }
-    }).catch((reason) => { if (!cancelled) setError(messageOf(reason)) })
+    })().catch((reason) => { if (!cancelled) setError(messageOf(reason)) })
     return () => { cancelled = true }
   }, [])
   useEffect(() => {

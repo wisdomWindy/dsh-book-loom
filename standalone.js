@@ -24876,7 +24876,7 @@
             setView(full.profile?.primaryView || DEFAULT_PROFILE.primaryView);
           }
         }
-      }).catch((reason) => {
+      })().catch((reason) => {
         if (!cancelled) setError(messageOf(reason));
       });
       return () => {
