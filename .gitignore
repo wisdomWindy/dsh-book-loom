@@ -161,3 +161,6 @@ vite.config.ts.timestamp-*
 output/
 tmp/
 /verify
+
+# Archived earlier manifest-panel prototype; not packaged or tracked
+legacy-shell/

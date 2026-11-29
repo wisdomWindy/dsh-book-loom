@@ -1454,6 +1454,92 @@
     }
   });
 
+  // lib/profile.js
+  var RELATION_TYPES, VIEW_META, PROFILE_PRESETS, FALLBACK_PROFILE;
+  var init_profile = __esm({
+    "lib/profile.js"() {
+      RELATION_TYPES = Object.freeze({
+        structure: "\u7ED3\u6784",
+        theme: "\u4E3B\u9898\u76F8\u4F3C",
+        concept: "\u6982\u5FF5\u5171\u4EAB",
+        argument: "\u8BBA\u8BC1\u627F\u63A5"
+      });
+      VIEW_META = Object.freeze({
+        chapters: { label: "\u7AE0\u8282\u56FE", layout: "force" },
+        tree: { label: "\u5C42\u7EA7\u6811", layout: "tree" },
+        graph: { label: "\u4EBA\u7269 / \u5173\u7CFB\u7F51\u7EDC", layout: "graph" },
+        timeline: { label: "\u65F6\u95F4\u8F74", layout: "timeline" },
+        cluster: { label: "\u4E3B\u9898\u7C07", layout: "cluster" },
+        radial: { label: "\u8109\u7EDC\u5F27\u7EBF", layout: "radial" },
+        concepts: { label: "\u6982\u5FF5\u7F51\u7EDC", layout: "graph" },
+        words: { label: "\u8BCD\u4E91\u5BF9\u6BD4", layout: "cloud" }
+      });
+      PROFILE_PRESETS = Object.freeze({
+        theory: {
+          key: "theory",
+          genre: "\u7406\u8BBA / \u793E\u79D1 / \u54F2\u5B66",
+          structureStrength: "\u5F3A\u8BBA\u8BC1\u94FE",
+          thread: "\u8BBA\u8BC1\u627F\u63A5 + \u6982\u5FF5\u5171\u4EAB",
+          primaryView: "chapters",
+          layout: "force",
+          views: ["chapters", "concepts", "radial", "words"],
+          emphasize: ["argument", "concept"],
+          deemphasize: ["structure"],
+          hint: "\u4EE5\u8BBA\u8BC1\u94FE\u4E3A\u4E3B\u7EBF\uFF0C\u6CBF\u524D\u63D0\u2014\u53CD\u9A73\u2014\u5EF6\u4F38\u8FFD\u8E2A\u6982\u5FF5\u542B\u4E49\u6F02\u79FB\u3002"
+        },
+        textbook: {
+          key: "textbook",
+          genre: "\u6280\u672F / \u6559\u6750 / \u5DE5\u5177\u4E66",
+          structureStrength: "\u5F3A\u77E5\u8BC6\u5C42\u7EA7",
+          thread: "\u524D\u7F6E\u4F9D\u8D56 + \u7AE0\u8282\u9012\u8FDB",
+          primaryView: "tree",
+          layout: "tree",
+          views: ["tree", "concepts", "chapters", "words"],
+          emphasize: ["structure"],
+          deemphasize: ["argument"],
+          hint: "\u6309\u77E5\u8BC6\u5C42\u7EA7\u4E0E\u524D\u7F6E\u4F9D\u8D56\u7EC4\u7EC7\uFF0C\u5148\u770B\u4E3B\u5E72\u7AE0\u8282\u518D\u6DF1\u5165\u5206\u652F\u3002"
+        },
+        fiction: {
+          key: "fiction",
+          genre: "\u5C0F\u8BF4 / \u53D9\u4E8B",
+          structureStrength: "\u5F3A\u53D9\u4E8B\u65F6\u95F4",
+          thread: "\u4EBA\u7269\u5173\u7CFB + \u60C5\u8282\u652F\u7EBF",
+          primaryView: "graph",
+          layout: "graph",
+          views: ["graph", "radial", "concepts", "words"],
+          emphasize: ["concept"],
+          deemphasize: ["argument"],
+          hint: "\u4EE5\u4EBA\u7269\u5173\u7CFB\u4E0E\u60C5\u8282\u652F\u7EBF\u4E3A\u4E3B\u7EBF\uFF0C\u6CBF\u65F6\u95F4\u8109\u7EDC\u8FFD\u8E2A\u4EBA\u7269\u4EA4\u96C6\u3002"
+        },
+        history: {
+          key: "history",
+          genre: "\u5386\u53F2 / \u4F20\u8BB0",
+          structureStrength: "\u5F3A\u65F6\u95F4\u56E0\u679C",
+          thread: "\u4E8B\u4EF6\u56E0\u679C + \u9636\u6BB5\u5206\u671F",
+          primaryView: "timeline",
+          layout: "timeline",
+          views: ["timeline", "radial", "concepts", "words"],
+          emphasize: ["argument", "theme"],
+          deemphasize: ["structure"],
+          hint: "\u6309\u65F6\u95F4\u8F74\u4E0E\u56E0\u679C\u94FE\u68B3\u7406\u4E8B\u4EF6\u5206\u671F\u4E0E\u524D\u540E\u627F\u63A5\u3002"
+        },
+        essay: {
+          key: "essay",
+          genre: "\u8BD7\u6B4C / \u6563\u6587 / \u968F\u7B14",
+          structureStrength: "\u5F31\u7ED3\u6784\u4E3B\u9898\u7C07",
+          thread: "\u4E3B\u9898\u76F8\u4F3C + \u610F\u8C61\u7C07",
+          primaryView: "cluster",
+          layout: "cluster",
+          views: ["cluster", "words", "concepts"],
+          emphasize: ["theme", "concept"],
+          deemphasize: ["argument"],
+          hint: "\u4EE5\u4E3B\u9898\u7C07\u4E0E\u610F\u8C61\u8BCD\u4E91\u4E3A\u4E3B\uFF0C\u5F31\u5316\u7AE0\u8282\u5C42\u7EA7\u4E0E\u8BBA\u8BC1\u94FE\u3002"
+        }
+      });
+      FALLBACK_PROFILE = PROFILE_PRESETS.theory;
+    }
+  });
+
   // src/client-app.jsx
   var client_app_exports = {};
   __export(client_app_exports, {
@@ -1522,6 +1608,7 @@
         setBook(next);
         setSelected(null);
         setError("");
+        setView(next.profile?.primaryView || DEFAULT_PROFILE.primaryView);
       } catch (reason) {
         setError(messageOf(reason));
       }
@@ -1588,6 +1675,9 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
     const visible = visibleChapters(book);
     const selection = resolveSelection(book, selected);
     const results = searchBook(book, query);
+    const profile = book.profile || DEFAULT_PROFILE;
+    const visibleViews = (profile.views || []).filter((key) => VIEW_META[key]);
+    const activeView = visibleViews.includes(view) ? view : profile.primaryView || visibleViews[0] || DEFAULT_PROFILE.primaryView;
     const pathResult = shortestPath(book.relations, pathDraft.startId, pathDraft.targetId, pathDraft.type);
     function chooseGraphItem(value) {
       if (!pathMode || value.kind !== "chapter") {
@@ -1600,7 +1690,7 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
     return /* @__PURE__ */ React.createElement("main", { className: `bl-shell ${pathMode ? "path-open" : ""}`, "data-build": BUILD_MARK }, /* @__PURE__ */ React.createElement("header", { className: "bl-toolbar" }, /* @__PURE__ */ React.createElement("button", { className: "bl-book-button", onClick: () => {
       setBook(null);
       setSelected(null);
-    }, title: "\u8FD4\u56DE\u4E66\u5E93" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 18 }), /* @__PURE__ */ React.createElement("span", null, book.title), /* @__PURE__ */ React.createElement(ChevronDown, { size: 14 })), /* @__PURE__ */ React.createElement("nav", { className: "bl-view-tabs", "aria-label": "\u89C6\u56FE" }, Object.entries(VIEW_LABELS).map(([key, label]) => /* @__PURE__ */ React.createElement("button", { key, className: view === key ? "active" : "", onClick: () => setView(key), title: label, "aria-label": label }, viewIcon(key), /* @__PURE__ */ React.createElement("span", null, label)))), /* @__PURE__ */ React.createElement("label", { className: "bl-search" }, /* @__PURE__ */ React.createElement(Search, { size: 16 }), /* @__PURE__ */ React.createElement("input", { value: query, onChange: (event) => setQuery(event.target.value), placeholder: "\u641C\u7D22\u7AE0\u8282\u3001\u6982\u5FF5\u6216\u539F\u6587" })), /* @__PURE__ */ React.createElement("button", { className: `bl-icon-command ${pathMode ? "active" : ""}`, onClick: () => setPathMode((value) => !value), title: "\u8DEF\u5F84\u6A21\u5F0F", "aria-label": "\u8DEF\u5F84\u6A21\u5F0F" }, /* @__PURE__ */ React.createElement(Focus, { size: 17 })), /* @__PURE__ */ React.createElement("button", { className: `bl-icon-command ${settingsOpen ? "active" : ""}`, onClick: () => setSettingsOpen((value) => !value), title: "\u6279\u6CE8\u8BBE\u7F6E", "aria-label": "\u6279\u6CE8\u8BBE\u7F6E" }, /* @__PURE__ */ React.createElement(Settings2, { size: 17 })), /* @__PURE__ */ React.createElement(ProgressControl, { book, onChange: async (progress, progressiveReveal) => {
+    }, title: "\u8FD4\u56DE\u4E66\u5E93" }, /* @__PURE__ */ React.createElement(BookOpen, { size: 18 }), /* @__PURE__ */ React.createElement("span", null, book.title), /* @__PURE__ */ React.createElement(ChevronDown, { size: 14 })), /* @__PURE__ */ React.createElement("nav", { className: "bl-view-tabs", "aria-label": "\u89C6\u56FE" }, visibleViews.map((key) => /* @__PURE__ */ React.createElement("button", { key, className: activeView === key ? "active" : "", onClick: () => setView(key), title: VIEW_LABELS[key], "aria-label": VIEW_LABELS[key] }, viewIcon(key), /* @__PURE__ */ React.createElement("span", null, VIEW_LABELS[key])))), /* @__PURE__ */ React.createElement("label", { className: "bl-search" }, /* @__PURE__ */ React.createElement(Search, { size: 16 }), /* @__PURE__ */ React.createElement("input", { value: query, onChange: (event) => setQuery(event.target.value), placeholder: "\u641C\u7D22\u7AE0\u8282\u3001\u6982\u5FF5\u6216\u539F\u6587" })), /* @__PURE__ */ React.createElement("button", { className: `bl-icon-command ${pathMode ? "active" : ""}`, onClick: () => setPathMode((value) => !value), title: "\u8DEF\u5F84\u6A21\u5F0F", "aria-label": "\u8DEF\u5F84\u6A21\u5F0F" }, /* @__PURE__ */ React.createElement(Focus, { size: 17 })), /* @__PURE__ */ React.createElement("button", { className: `bl-icon-command ${settingsOpen ? "active" : ""}`, onClick: () => setSettingsOpen((value) => !value), title: "\u6279\u6CE8\u8BBE\u7F6E", "aria-label": "\u6279\u6CE8\u8BBE\u7F6E" }, /* @__PURE__ */ React.createElement(Settings2, { size: 17 })), /* @__PURE__ */ React.createElement(ProgressControl, { book, onChange: async (progress, progressiveReveal) => {
       const userState = await api(`/books/${book.id}/progress`, { method: "POST", body: { progress, progressiveReveal } });
       setBook((current) => ({ ...current, userState }));
     } })), pathMode && /* @__PURE__ */ React.createElement(PathControls, { book, draft: pathDraft, result: pathResult, onChange: setPathDraft, onClose: () => setPathMode(false) }), settingsOpen && /* @__PURE__ */ React.createElement(AnnotationSettings, { colors: book.userState?.annotationColors || DEFAULT_ANNOTATION_COLORS, onChange: async (annotationColors) => {
@@ -1612,7 +1702,7 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
     } }), /* @__PURE__ */ React.createElement("div", { className: "bl-workspace" }, /* @__PURE__ */ React.createElement(ChapterTree, { chapters: book.chapters, visible, selected, onSelect: (item) => {
       setSelected({ kind: "chapter", id: item.id });
       setReaderOpen(true);
-    } }), /* @__PURE__ */ React.createElement("section", { className: "bl-canvas" }, view === "chapters" && /* @__PURE__ */ React.createElement(ChapterGraph, { book, chapters: visible, filters, selected, path: pathResult, currentReadingId, onSelect: chooseGraphItem }), view === "radial" && /* @__PURE__ */ React.createElement(RadialView, { book, chapters: visible, selected, path: pathResult, currentReadingId, onSelect: chooseGraphItem }), view === "concepts" && /* @__PURE__ */ React.createElement(ConceptGraph, { book, chapters: visible, selected, currentReadingId, onSelect: chooseGraphItem }), view === "words" && /* @__PURE__ */ React.createElement(WordCloud, { book, selected, onSelect: setSelected }), /* @__PURE__ */ React.createElement(RelationLegend, { filters, setFilters })), /* @__PURE__ */ React.createElement(DetailPanel, { book, selection, onSelect: (value) => {
+    } }), /* @__PURE__ */ React.createElement("section", { className: "bl-canvas" }, activeView === "chapters" && /* @__PURE__ */ React.createElement(ChapterGraph, { book, chapters: visible, filters, selected, path: pathResult, currentReadingId, onSelect: chooseGraphItem }), activeView === "graph" && /* @__PURE__ */ React.createElement(ChapterGraph, { book, chapters: visible, filters, selected, path: pathResult, currentReadingId, onSelect: chooseGraphItem }), activeView === "tree" && /* @__PURE__ */ React.createElement(TreeView, { book, chapters: visible, selected, currentReadingId, onSelect: chooseGraphItem }), activeView === "timeline" && /* @__PURE__ */ React.createElement(TimelineView, { book, chapters: visible, selected, currentReadingId, onSelect: chooseGraphItem }), activeView === "cluster" && /* @__PURE__ */ React.createElement(ClusterView, { book, chapters: visible, selected, currentReadingId, onSelect: chooseGraphItem }), activeView === "radial" && /* @__PURE__ */ React.createElement(RadialView, { book, chapters: visible, selected, path: pathResult, currentReadingId, onSelect: chooseGraphItem }), activeView === "concepts" && /* @__PURE__ */ React.createElement(ConceptGraph, { book, chapters: visible, selected, currentReadingId, onSelect: chooseGraphItem }), activeView === "words" && /* @__PURE__ */ React.createElement(WordCloud, { book, selected, onSelect: setSelected }), /* @__PURE__ */ React.createElement(RelationLegend, { filters, setFilters })), /* @__PURE__ */ React.createElement(DetailPanel, { book, selection, onSelect: (value) => {
       setSelected(value);
       setReaderOpen(true);
     } })), /* @__PURE__ */ React.createElement(Reader, { book, selection, open: readerOpen, onOpen: setReaderOpen, onBook: setBook, onSelect: setSelected, onVisibleChapter: setCurrentReadingId, annotationColors: book.userState?.annotationColors || DEFAULT_ANNOTATION_COLORS }));
@@ -1869,6 +1959,100 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
       draw();
     } });
   }
+  function nodeClass(selected, id, currentReadingId) {
+    return `bl-node ${selected?.id === id ? "selected" : ""} ${currentReadingId === id ? "reading" : ""}`;
+  }
+  function TreeView({ chapters, selected, currentReadingId, onSelect }) {
+    const rows = chapters.map((chapter, index2) => {
+      const level = Math.max(1, chapter.level || 1);
+      const y = 56 + index2 * Math.min(66, (GRAPH_H - 100) / Math.max(1, chapters.length));
+      return { chapter, x: 100 + (level - 1) * 168, y };
+    });
+    const byId = new Map(rows.map((row) => [row.chapter.id, row]));
+    return /* @__PURE__ */ React.createElement("svg", { className: "bl-graph", viewBox: `0 0 ${GRAPH_W} ${GRAPH_H}`, role: "img", "aria-label": "\u5C42\u7EA7\u6811" }, rows.map((row) => {
+      const parent = row.chapter.parentId ? byId.get(row.chapter.parentId) : null;
+      return parent ? /* @__PURE__ */ React.createElement("line", { key: `e-${row.chapter.id}`, className: "bl-edge structure", x1: parent.x, y1: parent.y, x2: row.x, y2: row.y }) : null;
+    }), rows.map((row) => /* @__PURE__ */ React.createElement(
+      "g",
+      {
+        key: row.chapter.id,
+        className: nodeClass(selected, row.chapter.id, currentReadingId),
+        transform: `translate(${row.x} ${row.y})`,
+        role: "button",
+        tabIndex: 0,
+        onClick: () => onSelect({ kind: "chapter", id: row.chapter.id }),
+        onKeyDown: (event) => {
+          if (event.key === "Enter" || event.key === " ") onSelect({ kind: "chapter", id: row.chapter.id });
+        }
+      },
+      /* @__PURE__ */ React.createElement("circle", { r: 10 }),
+      /* @__PURE__ */ React.createElement("text", { y: 16 }, row.chapter.title)
+    )));
+  }
+  function TimelineView({ chapters, selected, currentReadingId, onSelect }) {
+    const count = chapters.length;
+    const xAt = (index2) => 70 + (GRAPH_W - 140) * (count === 1 ? 0.5 : index2 / (count - 1));
+    const yAt = (index2) => index2 % 2 === 0 ? 248 : 372;
+    return /* @__PURE__ */ React.createElement("svg", { className: "bl-graph", viewBox: `0 0 ${GRAPH_W} ${GRAPH_H}`, role: "img", "aria-label": "\u65F6\u95F4\u8F74" }, /* @__PURE__ */ React.createElement("line", { x1: 60, y1: 310, x2: GRAPH_W - 60, y2: 310, className: "bl-edge" }), chapters.map((chapter, index2) => {
+      const x = xAt(index2);
+      const y = yAt(index2);
+      return /* @__PURE__ */ React.createElement(
+        "g",
+        {
+          key: chapter.id,
+          className: nodeClass(selected, chapter.id, currentReadingId),
+          transform: `translate(${x} ${y})`,
+          role: "button",
+          tabIndex: 0,
+          onClick: () => onSelect({ kind: "chapter", id: chapter.id }),
+          onKeyDown: (event) => {
+            if (event.key === "Enter" || event.key === " ") onSelect({ kind: "chapter", id: chapter.id });
+          }
+        },
+        /* @__PURE__ */ React.createElement("line", { x1: 0, y1: y - 310, x2: 0, y2: 0, className: "bl-edge structure" }),
+        /* @__PURE__ */ React.createElement("circle", { r: 10 }),
+        /* @__PURE__ */ React.createElement("text", { y: y === 248 ? -16 : 18, textAnchor: "middle" }, chapter.title)
+      );
+    }));
+  }
+  function ClusterView({ book, chapters, selected, currentReadingId, onSelect }) {
+    const clusters = /* @__PURE__ */ new Map();
+    chapters.forEach((chapter, index2) => {
+      const key = chapter.keywords && chapter.keywords[0] && chapter.keywords[0].term || `\u7C07${index2 % 3 + 1}`;
+      if (!clusters.has(key)) clusters.set(key, []);
+      clusters.get(key).push(chapter);
+    });
+    const keys = [...clusters.keys()].slice(0, 5);
+    const centers = keys.map((_, index2) => ({
+      x: GRAPH_W / 2 + Math.cos(index2 / Math.max(1, keys.length) * Math.PI * 2) * 260,
+      y: GRAPH_H / 2 + Math.sin(index2 / Math.max(1, keys.length) * Math.PI * 2) * 180
+    }));
+    return /* @__PURE__ */ React.createElement("svg", { className: "bl-graph", viewBox: `0 0 ${GRAPH_W} ${GRAPH_H}`, role: "img", "aria-label": "\u4E3B\u9898\u7C07" }, keys.map((key, clusterIndex) => {
+      const center2 = centers[clusterIndex];
+      const members = clusters.get(key);
+      return members.map((chapter, memberIndex) => {
+        const angle = memberIndex / Math.max(1, members.length) * Math.PI * 2;
+        const x = center2.x + Math.cos(angle) * 56;
+        const y = center2.y + Math.sin(angle) * 44;
+        return /* @__PURE__ */ React.createElement(
+          "g",
+          {
+            key: chapter.id,
+            className: nodeClass(selected, chapter.id, currentReadingId),
+            transform: `translate(${x} ${y})`,
+            role: "button",
+            tabIndex: 0,
+            onClick: () => onSelect({ kind: "chapter", id: chapter.id }),
+            onKeyDown: (event) => {
+              if (event.key === "Enter" || event.key === " ") onSelect({ kind: "chapter", id: chapter.id });
+            }
+          },
+          /* @__PURE__ */ React.createElement("circle", { r: 9 }),
+          /* @__PURE__ */ React.createElement("text", { y: 15 }, chapter.title)
+        );
+      });
+    }));
+  }
   function RadialView({ book, chapters, selected, path, currentReadingId, onSelect }) {
     const [mode, setMode] = useState("order");
     const radius = 220;
@@ -1911,7 +2095,8 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
     }) }, /* @__PURE__ */ React.createElement("i", null), label)));
   }
   function DetailPanel({ book, selection, onSelect }) {
-    if (!selection) return /* @__PURE__ */ React.createElement("aside", { className: "bl-detail" }, /* @__PURE__ */ React.createElement("h2", null, "\u672C\u4E66\u6982\u89C8"), /* @__PURE__ */ React.createElement("div", { className: "bl-stats" }, /* @__PURE__ */ React.createElement("strong", null, book.chapters.length, /* @__PURE__ */ React.createElement("span", null, "\u7AE0\u8282")), /* @__PURE__ */ React.createElement("strong", null, book.concepts.length, /* @__PURE__ */ React.createElement("span", null, "\u6982\u5FF5")), /* @__PURE__ */ React.createElement("strong", null, book.relations.length, /* @__PURE__ */ React.createElement("span", null, "\u5173\u7CFB"))), /* @__PURE__ */ React.createElement("p", { className: "bl-muted" }, "\u9009\u62E9\u4E00\u4E2A\u7AE0\u8282\u3001\u6982\u5FF5\u6216\u5173\u7CFB\uFF0C\u67E5\u770B\u5B83\u5728\u539F\u6587\u4E2D\u7684\u4F9D\u636E\u3002"));
+    const profile = book.profile || DEFAULT_PROFILE;
+    if (!selection) return /* @__PURE__ */ React.createElement("aside", { className: "bl-detail" }, /* @__PURE__ */ React.createElement("span", { className: "bl-eyebrow" }, profile.genre, " \xB7 ", profile.structureStrength), /* @__PURE__ */ React.createElement("h2", null, "\u672C\u4E66\u6982\u89C8"), /* @__PURE__ */ React.createElement("div", { className: "bl-stats" }, /* @__PURE__ */ React.createElement("strong", null, book.chapters.length, /* @__PURE__ */ React.createElement("span", null, "\u7AE0\u8282")), /* @__PURE__ */ React.createElement("strong", null, book.concepts.length, /* @__PURE__ */ React.createElement("span", null, "\u6982\u5FF5")), /* @__PURE__ */ React.createElement("strong", null, book.relations.length, /* @__PURE__ */ React.createElement("span", null, "\u5173\u7CFB"))), /* @__PURE__ */ React.createElement("p", { className: "bl-muted" }, profile.hint), /* @__PURE__ */ React.createElement("p", { className: "bl-muted" }, "\u9009\u62E9\u4E00\u4E2A\u7AE0\u8282\u3001\u6982\u5FF5\u6216\u5173\u7CFB\uFF0C\u67E5\u770B\u5B83\u5728\u539F\u6587\u4E2D\u7684\u4F9D\u636E\u3002"));
     if (selection.kind === "chapter") return /* @__PURE__ */ React.createElement("aside", { className: "bl-detail" }, /* @__PURE__ */ React.createElement("span", { className: "bl-eyebrow" }, "\u7B2C ", selection.value.index + 1, " \u7AE0"), /* @__PURE__ */ React.createElement("h2", null, selection.value.title), /* @__PURE__ */ React.createElement("p", null, selection.value.summary || "\u672C\u7AE0\u6682\u65E0\u53EF\u7528\u7684\u62BD\u53D6\u5F0F\u6458\u8981\u3002"), /* @__PURE__ */ React.createElement("h3", null, "\u5173\u952E\u8BCD"), /* @__PURE__ */ React.createElement("div", { className: "bl-chips" }, selection.value.keywords.slice(0, 10).map((word) => /* @__PURE__ */ React.createElement("span", { key: word.term }, word.term))), /* @__PURE__ */ React.createElement("h3", null, "\u5173\u8054\u7AE0\u8282"), /* @__PURE__ */ React.createElement("div", { className: "bl-relations" }, book.relations.filter((item) => item.source === selection.value.id || item.target === selection.value.id).slice(0, 12).map((item) => {
       const otherId = item.source === selection.value.id ? item.target : item.source;
       const other = book.chapters.find((chapter) => chapter.id === otherId);
@@ -2053,7 +2238,9 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
     return { id: `concept-user-${annotation.id}`, label: annotation.text, frequency: 1, chapterCount: 1, firstChapterId: annotation.chapterId, source: "user", occurrences: [{ chapterId: annotation.chapterId, paragraphId: annotation.paragraphId, offset: annotation.start, length: annotation.end - annotation.start, excerpt: annotation.text }] };
   }
   function viewIcon(key) {
-    return key === "chapters" ? /* @__PURE__ */ React.createElement(Network, { size: 17 }) : key === "radial" ? /* @__PURE__ */ React.createElement(Waypoints, { size: 17 }) : key === "concepts" ? /* @__PURE__ */ React.createElement(GitFork, { size: 17 }) : /* @__PURE__ */ React.createElement(Cloud, { size: 17 });
+    const icons = { chapters: Network, tree: Columns3, graph: GitFork, timeline: Waypoints, cluster: GitMerge, radial: Waypoints, concepts: GitFork, words: Cloud };
+    const Icon2 = icons[key] || Network;
+    return /* @__PURE__ */ React.createElement(Icon2, { size: 17 });
   }
   function cssToken(name, element = document.documentElement) {
     const style = getComputedStyle(element);
@@ -2088,18 +2275,20 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
     document.head.append(style);
     ctx.effect(() => () => style.remove(), "dsh-book-loom: styles");
   }
-  var React, useCallback, useEffect, useMemo, useRef, useState, API, RELATION_LABELS, VIEW_LABELS, DEFAULT_ANNOTATION_COLORS, BUILD_MARK, BookLoomBoundary;
+  var React, useCallback, useEffect, useMemo, useRef, useState, API, RELATION_LABELS, VIEW_LABELS, DEFAULT_PROFILE, DEFAULT_ANNOTATION_COLORS, BUILD_MARK, BookLoomBoundary, GRAPH_W, GRAPH_H;
   var init_client_app = __esm({
     "src/client-app.jsx"() {
       init_lucide_react();
       init_d3_force();
       init_graph_utils();
       init_styles();
+      init_profile();
       React = require_react_shim();
       ({ useCallback, useEffect, useMemo, useRef, useState } = React);
       API = "/api/dsh-book-loom";
-      RELATION_LABELS = { structure: "\u7ED3\u6784", theme: "\u4E3B\u9898\u76F8\u4F3C", concept: "\u6982\u5FF5\u5171\u4EAB", argument: "\u8BBA\u8BC1\u627F\u63A5" };
-      VIEW_LABELS = { chapters: "\u7AE0\u8282\u56FE", radial: "\u8109\u7EDC", concepts: "\u6982\u5FF5", words: "\u8BCD\u4E91" };
+      RELATION_LABELS = RELATION_TYPES;
+      VIEW_LABELS = Object.fromEntries(Object.entries(VIEW_META).map(([key, value]) => [key, value.label]));
+      DEFAULT_PROFILE = PROFILE_PRESETS.theory;
       DEFAULT_ANNOTATION_COLORS = { highlight: "brand", underline: "success", comment: "warning", concept: "error" };
       BUILD_MARK = "0.2.4";
       BookLoomBoundary = class extends React.Component {
@@ -2118,6 +2307,8 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
           return /* @__PURE__ */ React.createElement(BookLoomApp, null);
         }
       };
+      GRAPH_W = 900;
+      GRAPH_H = 620;
     }
   });
 

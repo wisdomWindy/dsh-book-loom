@@ -8,11 +8,13 @@ import {
 import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation } from 'd3-force'
 import { compareKeywordSets, shortestPath } from './graph-utils.js'
 import { STYLES } from './styles.js'
+import { VIEW_META, RELATION_TYPES, PROFILE_PRESETS } from '../lib/profile.js'
 
 const { useCallback, useEffect, useMemo, useRef, useState } = React
 const API = '/api/dsh-book-loom'
-const RELATION_LABELS = { structure: '结构', theme: '主题相似', concept: '概念共享', argument: '论证承接' }
-const VIEW_LABELS = { chapters: '章节图', radial: '脉络', concepts: '概念', words: '词云' }
+const RELATION_LABELS = RELATION_TYPES
+const VIEW_LABELS = Object.fromEntries(Object.entries(VIEW_META).map(([key, value]) => [key, value.label]))
+const DEFAULT_PROFILE = PROFILE_PRESETS.theory
 const DEFAULT_ANNOTATION_COLORS = { highlight: 'brand', underline: 'success', comment: 'warning', concept: 'error' }
 const BUILD_MARK = '0.2.4'
 
@@ -81,6 +83,7 @@ function BookLoomApp() {
     try {
       const next = await api(`/books/${encodeURIComponent(id)}`)
       setBook(next); setSelected(null); setError('')
+      setView(next.profile?.primaryView || DEFAULT_PROFILE.primaryView)
     } catch (reason) { setError(messageOf(reason)) }
   }, [])
 
@@ -135,6 +138,9 @@ function BookLoomApp() {
   const visible = visibleChapters(book)
   const selection = resolveSelection(book, selected)
   const results = searchBook(book, query)
+  const profile = book.profile || DEFAULT_PROFILE
+  const visibleViews = (profile.views || []).filter((key) => VIEW_META[key])
+  const activeView = visibleViews.includes(view) ? view : (profile.primaryView || visibleViews[0] || DEFAULT_PROFILE.primaryView)
   const pathResult = shortestPath(book.relations, pathDraft.startId, pathDraft.targetId, pathDraft.type)
   function chooseGraphItem(value) {
     if (!pathMode || value.kind !== 'chapter') { setSelected(value); return }
@@ -146,7 +152,7 @@ function BookLoomApp() {
     <header className="bl-toolbar">
       <button className="bl-book-button" onClick={() => { setBook(null); setSelected(null) }} title="返回书库"><BookOpen size={18} /><span>{book.title}</span><ChevronDown size={14} /></button>
       <nav className="bl-view-tabs" aria-label="视图">
-        {Object.entries(VIEW_LABELS).map(([key, label]) => <button key={key} className={view === key ? 'active' : ''} onClick={() => setView(key)} title={label} aria-label={label}>{viewIcon(key)}<span>{label}</span></button>)}
+        {visibleViews.map((key) => <button key={key} className={activeView === key ? 'active' : ''} onClick={() => setView(key)} title={VIEW_LABELS[key]} aria-label={VIEW_LABELS[key]}>{viewIcon(key)}<span>{VIEW_LABELS[key]}</span></button>)}
       </nav>
       <label className="bl-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索章节、概念或原文" /></label>
       <button className={`bl-icon-command ${pathMode ? 'active' : ''}`} onClick={() => setPathMode((value) => !value)} title="路径模式" aria-label="路径模式"><Focus size={17} /></button>
@@ -164,10 +170,14 @@ function BookLoomApp() {
     <div className="bl-workspace">
       <ChapterTree chapters={book.chapters} visible={visible} selected={selected} onSelect={(item) => { setSelected({ kind: 'chapter', id: item.id }); setReaderOpen(true) }} />
       <section className="bl-canvas">
-        {view === 'chapters' && <ChapterGraph book={book} chapters={visible} filters={filters} selected={selected} path={pathResult} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
-        {view === 'radial' && <RadialView book={book} chapters={visible} selected={selected} path={pathResult} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
-        {view === 'concepts' && <ConceptGraph book={book} chapters={visible} selected={selected} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
-        {view === 'words' && <WordCloud book={book} selected={selected} onSelect={setSelected} />}
+        {activeView === 'chapters' && <ChapterGraph book={book} chapters={visible} filters={filters} selected={selected} path={pathResult} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
+        {activeView === 'graph' && <ChapterGraph book={book} chapters={visible} filters={filters} selected={selected} path={pathResult} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
+        {activeView === 'tree' && <TreeView book={book} chapters={visible} selected={selected} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
+        {activeView === 'timeline' && <TimelineView book={book} chapters={visible} selected={selected} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
+        {activeView === 'cluster' && <ClusterView book={book} chapters={visible} selected={selected} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
+        {activeView === 'radial' && <RadialView book={book} chapters={visible} selected={selected} path={pathResult} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
+        {activeView === 'concepts' && <ConceptGraph book={book} chapters={visible} selected={selected} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
+        {activeView === 'words' && <WordCloud book={book} selected={selected} onSelect={setSelected} />}
         <RelationLegend filters={filters} setFilters={setFilters} />
       </section>
       <DetailPanel book={book} selection={selection} onSelect={(value) => { setSelected(value); setReaderOpen(true) }} />
@@ -329,8 +339,84 @@ function CanvasGraph({ nodes, links, selected, path, currentReadingId, onSelect 
   return <canvas ref={canvas} className="bl-graph bl-canvas-graph" aria-label="大型互动图谱" onWheel={(event) => { transform.current.scale = Math.max(0.4, Math.min(2.5, transform.current.scale * (event.deltaY > 0 ? 0.9 : 1.1))); draw() }} onPointerDown={(event) => { const location = point(event); const node = positions.current.find((item) => Math.hypot(item.x - location.x, item.y - location.y) <= item.size + 5); event.currentTarget.setPointerCapture(event.pointerId); interaction.current = node ? { type: 'node', node, x: location.x, y: location.y, ox: node.x, oy: node.y, moved: false } : { type: 'pan', x: event.clientX, y: event.clientY, tx: transform.current.x, ty: transform.current.y } }} onPointerMove={(event) => { const location = point(event); if (!interaction.current) { hovered.current = positions.current.find((item) => Math.hypot(item.x - location.x, item.y - location.y) <= item.size + 5)?.id || ''; draw(); return } if (interaction.current.type === 'pan') { transform.current.x = interaction.current.tx + event.clientX - interaction.current.x; transform.current.y = interaction.current.ty + event.clientY - interaction.current.y } else { const dx = location.x - interaction.current.x; const dy = location.y - interaction.current.y; interaction.current.node.x = interaction.current.ox + dx; interaction.current.node.y = interaction.current.oy + dy; interaction.current.moved ||= Math.abs(dx) + Math.abs(dy) > 2 } draw() }} onPointerUp={() => { if (interaction.current?.type === 'node' && !interaction.current.moved) onSelect(interaction.current.node); interaction.current = null }} onPointerLeave={() => { hovered.current = ''; draw() }} />
 }
 
-function RadialView({ book, chapters, selected, path, currentReadingId, onSelect }) {
-  const [mode, setMode] = useState('order')
+const GRAPH_W = 900
+const GRAPH_H = 620
+
+function nodeClass(selected, id, currentReadingId) {
+  return `bl-node ${selected?.id === id ? 'selected' : ''} ${currentReadingId === id ? 'reading' : ''}`
+}
+
+/** 层级树：按标题层级分列缩进，父子以结构边相连；parentId 缺失时退化为缩进列。 */
+function TreeView({ chapters, selected, currentReadingId, onSelect }) {
+  const rows = chapters.map((chapter, index) => {
+    const level = Math.max(1, chapter.level || 1)
+    const y = 56 + index * Math.min(66, (GRAPH_H - 100) / Math.max(1, chapters.length))
+    return { chapter, x: 100 + (level - 1) * 168, y }
+  })
+  const byId = new Map(rows.map((row) => [row.chapter.id, row]))
+  return <svg className="bl-graph" viewBox={`0 0 ${GRAPH_W} ${GRAPH_H}`} role="img" aria-label="层级树">
+    {rows.map((row) => {
+      const parent = row.chapter.parentId ? byId.get(row.chapter.parentId) : null
+      return parent ? <line key={`e-${row.chapter.id}`} className="bl-edge structure" x1={parent.x} y1={parent.y} x2={row.x} y2={row.y} /> : null
+    })}
+    {rows.map((row) => (
+      <g key={row.chapter.id} className={nodeClass(selected, row.chapter.id, currentReadingId)} transform={`translate(${row.x} ${row.y})`} role="button" tabIndex={0}
+        onClick={() => onSelect({ kind: 'chapter', id: row.chapter.id })} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') onSelect({ kind: 'chapter', id: row.chapter.id }) }}>
+        <circle r={10} /><text y={16}>{row.chapter.title}</text>
+      </g>
+    ))}
+  </svg>
+}
+
+/** 时间轴：章节沿横轴均布，节点上下交替，结构边沿轴承接。 */
+function TimelineView({ chapters, selected, currentReadingId, onSelect }) {
+  const count = chapters.length
+  const xAt = (index) => 70 + (GRAPH_W - 140) * (count === 1 ? 0.5 : index / (count - 1))
+  const yAt = (index) => (index % 2 === 0 ? 248 : 372)
+  return <svg className="bl-graph" viewBox={`0 0 ${GRAPH_W} ${GRAPH_H}`} role="img" aria-label="时间轴">
+    <line x1={60} y1={310} x2={GRAPH_W - 60} y2={310} className="bl-edge" />
+    {chapters.map((chapter, index) => {
+      const x = xAt(index); const y = yAt(index)
+      return <g key={chapter.id} className={nodeClass(selected, chapter.id, currentReadingId)} transform={`translate(${x} ${y})`} role="button" tabIndex={0}
+        onClick={() => onSelect({ kind: 'chapter', id: chapter.id })} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') onSelect({ kind: 'chapter', id: chapter.id }) }}>
+        <line x1={0} y1={y - 310} x2={0} y2={0} className="bl-edge structure" />
+        <circle r={10} /><text y={y === 248 ? -16 : 18} textAnchor="middle">{chapter.title}</text>
+      </g>
+    })}
+  </svg>
+}
+
+/** 主题簇：按章节首个关键词归簇，每簇环形均布在固定簇中心周围。 */
+function ClusterView({ book, chapters, selected, currentReadingId, onSelect }) {
+  const clusters = new Map()
+  chapters.forEach((chapter, index) => {
+    const key = (chapter.keywords && chapter.keywords[0] && chapter.keywords[0].term) || `簇${(index % 3) + 1}`
+    if (!clusters.has(key)) clusters.set(key, [])
+    clusters.get(key).push(chapter)
+  })
+  const keys = [...clusters.keys()].slice(0, 5)
+  const centers = keys.map((_, index) => ({
+    x: GRAPH_W / 2 + Math.cos((index / Math.max(1, keys.length)) * Math.PI * 2) * 260,
+    y: GRAPH_H / 2 + Math.sin((index / Math.max(1, keys.length)) * Math.PI * 2) * 180,
+  }))
+  return <svg className="bl-graph" viewBox={`0 0 ${GRAPH_W} ${GRAPH_H}`} role="img" aria-label="主题簇">
+    {keys.map((key, clusterIndex) => {
+      const center = centers[clusterIndex]
+      const members = clusters.get(key)
+      return members.map((chapter, memberIndex) => {
+        const angle = (memberIndex / Math.max(1, members.length)) * Math.PI * 2
+        const x = center.x + Math.cos(angle) * 56
+        const y = center.y + Math.sin(angle) * 44
+        return <g key={chapter.id} className={nodeClass(selected, chapter.id, currentReadingId)} transform={`translate(${x} ${y})`} role="button" tabIndex={0}
+          onClick={() => onSelect({ kind: 'chapter', id: chapter.id })} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') onSelect({ kind: 'chapter', id: chapter.id }) }}>
+          <circle r={9} /><text y={15}>{chapter.title}</text>
+        </g>
+      })
+    })}
+  </svg>
+}
+
+function RadialView({ book, chapters, selected, path, currentReadingId, onSelect }) {  const [mode, setMode] = useState('order')
   const radius = 220; const center = 310
   const pathNodes = new Set(path?.nodeIds || [])
   return <div className="bl-radial-wrap"><div className="bl-radial-modes" role="tablist">{[['order', '阅读顺序'], ['theme', '主题弧线'], ['concept', '概念密度']].map(([key, label]) => <button key={key} className={mode === key ? 'active' : ''} onClick={() => setMode(key)}>{label}</button>)}</div><svg className="bl-radial" viewBox="0 0 620 620" aria-label="径向脉络图"><circle className="bl-radial-track" cx={center} cy={center} r={radius} />{chapters.map((chapter, index) => {
@@ -353,7 +439,8 @@ function RelationLegend({ filters, setFilters }) {
 }
 
 function DetailPanel({ book, selection, onSelect }) {
-  if (!selection) return <aside className="bl-detail"><h2>本书概览</h2><div className="bl-stats"><strong>{book.chapters.length}<span>章节</span></strong><strong>{book.concepts.length}<span>概念</span></strong><strong>{book.relations.length}<span>关系</span></strong></div><p className="bl-muted">选择一个章节、概念或关系，查看它在原文中的依据。</p></aside>
+  const profile = book.profile || DEFAULT_PROFILE
+  if (!selection) return <aside className="bl-detail"><span className="bl-eyebrow">{profile.genre} · {profile.structureStrength}</span><h2>本书概览</h2><div className="bl-stats"><strong>{book.chapters.length}<span>章节</span></strong><strong>{book.concepts.length}<span>概念</span></strong><strong>{book.relations.length}<span>关系</span></strong></div><p className="bl-muted">{profile.hint}</p><p className="bl-muted">选择一个章节、概念或关系，查看它在原文中的依据。</p></aside>
   if (selection.kind === 'chapter') return <aside className="bl-detail"><span className="bl-eyebrow">第 {selection.value.index + 1} 章</span><h2>{selection.value.title}</h2><p>{selection.value.summary || '本章暂无可用的抽取式摘要。'}</p><h3>关键词</h3><div className="bl-chips">{selection.value.keywords.slice(0, 10).map((word) => <span key={word.term}>{word.term}</span>)}</div><h3>关联章节</h3><div className="bl-relations">{book.relations.filter((item) => item.source === selection.value.id || item.target === selection.value.id).slice(0, 12).map((item) => { const otherId = item.source === selection.value.id ? item.target : item.source; const other = book.chapters.find((chapter) => chapter.id === otherId); return <button key={item.id} onClick={() => onSelect({ kind: 'relation', id: item.id })}><i className={item.type} /><span>{other?.title}</span><small>{RELATION_LABELS[item.type]}{item.inferred ? ' · 推断' : ''}</small></button> })}</div><button className="bl-primary" onClick={() => onSelect({ kind: 'chapter', id: selection.value.id })}><BookOpen size={16} />回到原文</button></aside>
   if (selection.kind === 'concept') return <aside className="bl-detail"><span className="bl-eyebrow">概念</span><h2>{selection.value.label}</h2><div className="bl-stats"><strong>{selection.value.frequency}<span>出现</span></strong><strong>{selection.value.chapterCount}<span>章节</span></strong></div><h3>出现索引</h3><div className="bl-occurrences">{selection.value.occurrences.slice(0, 20).map((item, index) => <button key={`${item.paragraphId}-${index}`} onClick={() => onSelect({ kind: 'occurrence', id: selection.value.id, occurrence: item })}><span>{book.chapters.find((chapter) => chapter.id === item.chapterId)?.title}</span><small>{item.excerpt}</small></button>)}</div></aside>
   const relation = selection.value
@@ -463,7 +550,11 @@ function connectedNodeIds(links, nodeId) {
 }
 function confidenceLabel(value) { return value === 'high' || value === 'user-confirmed' ? '高置信' : value === 'medium' ? '中置信' : '待校正' }
 function userConceptFromAnnotation(annotation) { return { id: `concept-user-${annotation.id}`, label: annotation.text, frequency: 1, chapterCount: 1, firstChapterId: annotation.chapterId, source: 'user', occurrences: [{ chapterId: annotation.chapterId, paragraphId: annotation.paragraphId, offset: annotation.start, length: annotation.end - annotation.start, excerpt: annotation.text }] } }
-function viewIcon(key) { return key === 'chapters' ? <Network size={17} /> : key === 'radial' ? <Waypoints size={17} /> : key === 'concepts' ? <GitFork size={17} /> : <Cloud size={17} /> }
+function viewIcon(key) {
+  const icons = { chapters: Network, tree: Columns3, graph: GitFork, timeline: Waypoints, cluster: GitMerge, radial: Waypoints, concepts: GitFork, words: Cloud }
+  const Icon = icons[key] || Network
+  return <Icon size={17} />
+}
 function cssToken(name, element = document.documentElement) { const style = getComputedStyle(element); return style.getPropertyValue(name).trim() || style.color }
 function messageOf(reason) { return reason?.message || String(reason || '未知错误') }
 

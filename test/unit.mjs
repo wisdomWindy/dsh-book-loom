@@ -13,6 +13,7 @@ import { groupPdfLines } from '../lib/parsers/pdf.js'
 import { handleRequest } from '../lib/panel-api.js'
 import { editPreview, structureOnlyBook } from '../lib/previews.js'
 import { buildRelations } from '../lib/relations.js'
+import { heuristicProfile, resolveProfile, detectProfile, PROFILE_PRESETS } from '../lib/profile.js'
 import { BookLoomRuntime } from '../lib/runtime.js'
 import { BookStore } from '../lib/store.js'
 
@@ -104,6 +105,21 @@ test('index and relationship pipeline keeps every rendered item traceable', () =
   assert.ok(book.relations.some((item) => item.type === 'concept' || item.type === 'theme'))
   assert.ok(book.concepts.every((concept) => concept.occurrences.every((item) => item.chapterId && item.paragraphId)))
   assert.ok(book.relations.every((relation) => relation.anchors.length === 2 && relation.anchors.every((item) => item.chapterId && item.paragraphId)))
+})
+
+test('profile heuristic classifies genre cues and falls back safely', () => {
+  assert.equal(heuristicProfile({ chapters: [{ title: '1942 年战争时期' }], concepts: [] }), 'history')
+  assert.equal(heuristicProfile({ chapters: [{ title: '第三章 定义与定理' }], concepts: [] }), 'textbook')
+  const longEssay = { chapters: Array.from({ length: 20 }, (_, i) => ({ title: `随笔 ${i}` })), concepts: [] }
+  assert.equal(heuristicProfile(longEssay), 'essay')
+  assert.equal(resolveProfile('not-a-key').key, 'theory')
+  assert.deepEqual(Object.keys(PROFILE_PRESETS).sort(), ['essay', 'fiction', 'history', 'textbook', 'theory'])
+})
+
+test('detectProfile falls back to heuristic without a model callback', async () => {
+  const result = await detectProfile({ chapters: [{ title: '第一章 原理' }], concepts: [] })
+  assert.equal(result.source, 'heuristic')
+  assert.ok(PROFILE_PRESETS[result.profile.key])
 })
 
 test('annotations validate source ranges and user concepts remain anchored', () => {
