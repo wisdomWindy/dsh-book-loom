@@ -17,6 +17,19 @@ const VIEW_LABELS = Object.fromEntries(Object.entries(VIEW_META).map(([key, valu
 const DEFAULT_PROFILE = PROFILE_PRESETS.theory
 const DEFAULT_ANNOTATION_COLORS = { highlight: 'brand', underline: 'success', comment: 'warning', concept: 'error' }
 const BUILD_MARK = '0.2.4'
+// 节点分组配色，与 styles.js 中 .bl-node.group-0..5 一一对应：蓝 / 绿 / 金 / 橙 / 灰 / 蓝。
+const GROUP_FILL_TOKENS = [
+  '--dsw-alias-label-link', '--dsw-alias-label-success', '--dsw-alias-label-warning',
+  '--dsw-alias-bg-brand', '--dsw-alias-label-secondary', '--dsw-alias-label-link',
+]
+function groupFillToken(group) { return GROUP_FILL_TOKENS[Math.abs(group || 0) % GROUP_FILL_TOKENS.length] }
+// 四类关系边的颜色 / 线宽 / 虚线，与 styles.js 中 .bl-edge.structure/theme/concept/argument 对齐。
+const EDGE_STYLE = {
+  structure: { token: '--dsw-alias-line-structure', width: 1, dash: [] },
+  theme: { token: '--dsw-alias-line-theme', width: 1, dash: [5, 4] },
+  concept: { token: '--dsw-alias-label-link', width: 1.5, dash: [] },
+  argument: { token: '--dsw-alias-label-warning', width: 2.5, dash: [] },
+}
 
 class BookLoomBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null } }
@@ -352,10 +365,10 @@ function CanvasGraph({ nodes, links, selected, path, currentReadingId, onSelect 
     const context = element.getContext('2d'); context.scale(ratio, ratio); context.clearRect(0, 0, rect.width, rect.height)
     const sx = rect.width / 900; const sy = rect.height / 620; const nodeMap = new Map(positions.current.map((item) => [item.id, item])); const pathNodes = new Set(path.nodeIds); const pathEdges = new Set(path.edgeIds); const pathActive = pathNodes.size > 0; const neighbors = connectedNodeIds(links, hovered.current)
     context.save(); context.translate(transform.current.x, transform.current.y); context.scale(transform.current.scale * sx, transform.current.scale * sy)
-    context.strokeStyle = cssToken('--dsw-alias-border-secondary', element)
-    for (const link of links) { const sourceId = typeof link.source === 'object' ? link.source.id : link.source; const targetId = typeof link.target === 'object' ? link.target.id : link.target; const source = nodeMap.get(sourceId); const target = nodeMap.get(targetId); if (!source || !target) continue; context.globalAlpha = (hovered.current && sourceId !== hovered.current && targetId !== hovered.current) || (pathActive && !pathEdges.has(link.id)) ? 0.08 : pathEdges.has(link.id) ? 1 : 0.42; context.lineWidth = pathEdges.has(link.id) ? 3 : 1; context.beginPath(); context.moveTo(source.x, source.y); context.lineTo(target.x, target.y); context.stroke() }
+    for (const link of links) { const sourceId = typeof link.source === 'object' ? link.source.id : link.source; const targetId = typeof link.target === 'object' ? link.target.id : link.target; const source = nodeMap.get(sourceId); const target = nodeMap.get(targetId); if (!source || !target) continue; const edgeDimmed = (hovered.current && sourceId !== hovered.current && targetId !== hovered.current) || (pathActive && !pathEdges.has(link.id)); const onPath = pathEdges.has(link.id); const onSelected = selected?.id === link.id; const es = EDGE_STYLE[link.type] || EDGE_STYLE.structure; context.globalAlpha = edgeDimmed ? 0.08 : onPath || onSelected ? 1 : 0.42; context.strokeStyle = onPath || onSelected ? cssToken('--dsw-alias-bg-brand', element) : cssToken(es.token, element); context.lineWidth = onPath || onSelected ? 3 : es.width; context.setLineDash(es.dash); context.beginPath(); context.moveTo(source.x, source.y); context.lineTo(target.x, target.y); context.stroke() }
+    context.setLineDash([])
     context.globalAlpha = 1
-    for (const node of positions.current) { const dimmed = (hovered.current && node.id !== hovered.current && !neighbors.has(node.id)) || (pathActive && !pathNodes.has(node.id)); context.globalAlpha = dimmed ? 0.14 : 1; context.beginPath(); context.fillStyle = node.id === selected?.id || node.id === currentReadingId || pathNodes.has(node.id) ? cssToken('--dsw-alias-bg-brand', element) : cssToken('--dsw-alias-bg-elevated', element); context.strokeStyle = cssToken('--dsw-alias-border-primary', element); context.lineWidth = pathNodes.has(node.id) ? 3 : 1; context.arc(node.x, node.y, node.size, 0, Math.PI * 2); context.fill(); context.stroke(); if (transform.current.scale >= 1.15) { context.fillStyle = cssToken('--dsw-alias-label-primary', element); context.font = '11px system-ui'; context.fillText(node.label.slice(0, 32), node.x + node.size + 4, node.y + 4) } }
+    for (const node of positions.current) { const dimmed = (hovered.current && node.id !== hovered.current && !neighbors.has(node.id)) || (pathActive && !pathNodes.has(node.id)); const active = node.id === selected?.id || node.id === currentReadingId || pathNodes.has(node.id); context.globalAlpha = dimmed ? 0.14 : 1; context.beginPath(); context.fillStyle = active ? cssToken('--dsw-alias-bg-brand', element) : cssToken(groupFillToken(node.group), element); context.strokeStyle = active ? cssToken('--dsw-alias-bg-brand', element) : cssToken('--dsw-alias-border-primary', element); context.lineWidth = pathNodes.has(node.id) ? 3 : 1; context.arc(node.x, node.y, node.size, 0, Math.PI * 2); context.fill(); context.stroke(); if (transform.current.scale >= 1.15) { context.fillStyle = cssToken('--dsw-alias-label-primary', element); context.font = '11px system-ui'; context.fillText(node.label.slice(0, 32), node.x + node.size + 4, node.y + 4) } }
     context.restore()
   }, [links, selected, path, currentReadingId])
   useEffect(() => { draw(); const observer = new ResizeObserver(draw); if (canvas.current) observer.observe(canvas.current); return () => observer.disconnect() }, [draw])

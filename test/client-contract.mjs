@@ -43,9 +43,11 @@ test('client has error containment, progressive reveal, and both graph renderers
   assert.match(source, /onVisibleChapter/)
 })
 
-test('styles use DSH design tokens without hexadecimal colors', () => {
+test('styles use DSH design tokens without inline hexadecimal colors', () => {
   assert.match(styles, /var\(--dsw-/)
-  assert.doesNotMatch(styles, /#[0-9a-f]{3,8}\b/i)
+  // 自包含回退色板只允许写在自定义属性声明块内；组件规则必须引用令牌，不得内联十六进制色。
+  const withoutTokenLayer = styles.replace(/--dsw-alias-[a-z0-9-]+:#[0-9a-fA-F]{3,8}/g, '')
+  assert.doesNotMatch(withoutTokenLayer, /#[0-9a-f]{3,8}\b/i)
   assert.match(styles, /@media\(max-width:720px\)/)
 })
 

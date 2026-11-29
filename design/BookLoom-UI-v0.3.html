@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookLoom 书脉 · UI 设计稿 v0.3</title>
+<style>
+/* ============ 设计令牌（与 styles.js 落地一致） ============ */
+:root{
+  --bg:#0E1117;          /* 近黑底 */
+  --bg-2:#131820;
+  --panel:#12161D;
+  --panel-2:#181E27;
+  --line:#232A35;
+  --line-2:#2E3744;
+  --text:#E6EAF0;
+  --text-2:#9AA5B4;
+  --text-3:#66707E;
+  --accent:#E8A35C;      /* 暖橙强调（唯一主强调色） */
+  --blue:#7A9CC6;
+  --green:#6FA894;
+  --gold:#C9A96A;
+  --red:#F26D6D;
+  --e-struct:#3A404C;   /* 结构关系：细灰实线 */
+  --e-theme:#5B6B7F;    /* 主题相似：虚线 */
+  --e-concept:#7A9CC6;  /* 概念共享：蓝曲线 */
+  --e-argue:#C9A96A;    /* 论证承接：金棕粗实线 */
+  --radius:12px;
+  --shadow:0 12px 40px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#080A0E;color:var(--text);font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",ui-sans-serif,system-ui,sans-serif;font-size:13px;-webkit-font-smoothing:antialiased;padding:22px}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+::selection{background:rgba(232,163,92,.28)}
+
+/* ============ 工作台骨架：三栏 + 顶部 + 底部阅读器 ============ */
+.workspace{display:grid;grid-template-columns:232px 1fr 300px;grid-template-rows:56px 1fr 192px;gap:10px;height:calc(100vh - 44px);min-height:620px;max-width:1560px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.topbar{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg-2)}
+.sidebar{border-right:1px solid var(--line);background:var(--panel);overflow-y:auto}
+.canvas{position:relative;background:var(--bg);overflow:hidden}
+.right{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto}
+.reader{grid-column:1/-1;border-top:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
+
+/* ---- 顶部工具条 ---- */
+.brand{display:flex;align-items:center;gap:11px;min-width:226px}
+.cover{width:30px;height:40px;border-radius:4px;background:linear-gradient(160deg,#3A4E6B,var(--blue) 55%,var(--gold));box-shadow:inset 2px 0 0 rgba(255,255,255,.15)}
+.brand-title{font-family:"Noto Serif SC",Georgia,serif;font-weight:700;font-size:15px;letter-spacing:.5px}
+.brand-sub{font-size:11px;color:var(--text-3);margin-top:1px}
+.tabs{display:flex;gap:2px;background:#0C0F14;border:1px solid var(--line);border-radius:10px;padding:3px}
+.tab{padding:6px 13px;border-radius:8px;font-size:12.5px;color:var(--text-2);transition:all .2s;display:flex;align-items:center;gap:6px}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--panel-2);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-2)}
+.top-spacer{flex:1}
+.search{display:flex;align-items:center;gap:8px;background:#0C0F14;border:1px solid var(--line);border-radius:10px;padding:7px 12px;width:232px;color:var(--text-3)}
+.search input{background:none;border:none;outline:none;color:var(--text);font-family:inherit;font-size:12.5px;width:100%}
+.icon-btn{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;color:var(--text-2);border:1px solid transparent}
+.icon-btn:hover{background:var(--panel-2);color:var(--text)}
+.gate{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2)}
+.switch{width:34px;height:19px;border-radius:20px;background:var(--line-2);position:relative;transition:background .2s}
+.switch::after{content:"";position:absolute;top:2.5px;left:3px;width:14px;height:14px;border-radius:50%;background:#8A94A3;transition:all .2s}
+.switch.on{background:#3D5A4E}
+.switch.on::after{left:17px;background:var(--green)}
+
+/* ---- 左侧章节树 ---- */
+.side-head{padding:14px 16px 8px;font-size:11px;letter-spacing:1.5px;color:var(--text-3);text-transform:uppercase}
+.tree{padding:0 10px 16px}
+.node{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;color:var(--text-2);cursor:pointer;position:relative}
+.node:hover{background:var(--panel-2)}
+.node.active{background:var(--panel-2);color:var(--text)}
+.node.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2.5px;border-radius:2px;background:var(--accent)}
+.node .ch-no{font-size:11px;color:var(--text-3);width:20px}
+.node .ch-name{flex:1}
+.node .st{font-size:10px;padding:1px 7px;border-radius:6px}
+.st.read{color:var(--green);background:rgba(111,168,148,.12)}
+.st.now{color:var(--accent);background:rgba(232,163,92,.13)}
+.st.ghost{color:var(--text-3);background:rgba(102,112,126,.12)}
+.node.ghost{opacity:.42}
+.sub{padding-left:26px}
+.sub .node{font-size:12px;padding:5px 8px}
+
+/* ---- 中央画布 ---- */
+.canvas{background-image:radial-gradient(rgba(122,156,198,.10) 1px,transparent 1px);background-size:26px 26px}
+.view{position:absolute;inset:0;display:none}
+.view.active{display:block}
+.view svg{width:100%;height:100%;display:block}
+
+.float-cloud{position:absolute;top:16px;left:16px;background:rgba(18,22,29,.86);border:1px solid var(--line);border-radius:12px;padding:12px 14px;backdrop-filter:blur(6px);max-width:230px}
+.float-cloud h5{font-size:11px;color:var(--text-3);font-weight:500;margin-bottom:8px;letter-spacing:.5px}
+.cloud-words{display:flex;flex-wrap:wrap;gap:6px 9px}
+.cloud-words span{color:var(--text-2)}
+.legend{position:absolute;left:16px;bottom:16px;background:rgba(18,22,29,.86);border:1px solid var(--line);border-radius:12px;padding:11px 14px;display:grid;gap:7px;backdrop-filter:blur(6px)}
+.legend-item{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--text-2)}
+.legend-line{width:30px;height:0;display:block}
+.hint{position:absolute;top:16px;right:16px;max-width:280px;font-size:11.5px;color:var(--text-3);line-height:1.7;background:rgba(18,22,29,.7);border:1px dashed var(--line-2);border-radius:10px;padding:10px 12px}
+
+/* 力导向节点：低饱和分组填色 + 描边；选中注入暖橙辉光 */
+.g-node circle{transition:all .2s}
+.g-node .label{font-size:11.5px;fill:var(--text-2);text-anchor:middle}
+.g-node .num{font-size:11px;fill:#0E1117;text-anchor:middle;font-weight:700}
+.e-struct{stroke:var(--e-struct);stroke-width:1;fill:none}
+.e-theme{stroke:var(--e-theme);stroke-width:1;stroke-dasharray:5 4;fill:none}
+.e-concept{stroke:var(--e-concept);stroke-width:1.5;fill:none;opacity:.85}
+.e-argue{stroke:var(--e-argue);stroke-width:2.5;fill:none;opacity:.9}
+.g-node.n-blue circle.main{fill:var(--blue);fill-opacity:.85}
+.g-node.n-green circle.main{fill:var(--green);fill-opacity:.85}
+.g-node.n-gold circle.main{fill:var(--gold);fill-opacity:.85}
+.g-node.sel circle.main{fill:var(--green);stroke:var(--accent);stroke-width:2px;filter:drop-shadow(0 0 10px rgba(232,163,92,.55))}
+.g-node.sel .label{fill:var(--text)}
+.g-node.ghost circle.main{opacity:.28}
+.g-node.ghost .label{opacity:.35}
+
+/* ---- 右侧面板 ---- */
+.right{padding:16px}
+.panel{display:none}
+.panel.active{display:block}
+.panel-head{font-size:11px;letter-spacing:1.5px;color:var(--text-3);text-transform:uppercase;margin-bottom:14px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:13px}
+.stat b{font-size:20px;font-weight:700;display:block}
+.stat span{font-size:11px;color:var(--text-3)}
+.progress-wrap{margin-top:14px;background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.progress-wrap .row{display:flex;justify-content:space-between;font-size:12px;color:var(--text-2);margin-bottom:8px}
+.bar{height:7px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--blue),var(--green))}
+
+.ch-tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--accent);background:rgba(232,163,92,.12);padding:3px 9px;border-radius:7px;margin-bottom:10px}
+.ch-title{font-family:"Noto Serif SC",Georgia,serif;font-size:19px;font-weight:700;line-height:1.4}
+.ch-meta{display:flex;gap:14px;margin:12px 0;padding:11px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:11.5px;color:var(--text-2)}
+.ch-meta b{color:var(--text);font-weight:500}
+.section-label{font-size:11px;color:var(--text-3);letter-spacing:1px;margin:16px 0 9px}
+.kw{display:flex;flex-wrap:wrap;gap:7px}
+.kw span{font-size:12px;padding:5px 10px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line-2);color:var(--text-2)}
+.mini-cloud{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:baseline}
+.mini-cloud span{color:var(--text-2)}
+.rel-list{display:grid;gap:9px}
+.rel{display:flex;gap:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);cursor:pointer;transition:border-color .2s}
+.rel:hover{border-color:var(--line-2)}
+.rel .r-ic{color:var(--gold);font-size:13px}
+.rel .r-main{flex:1}
+.rel .r-t{font-size:12.5px;color:var(--text)}
+.rel .r-d{font-size:11px;color:var(--text-3);margin-top:2px}
+.rel .r-type{font-size:10.5px;color:var(--blue)}
+.card-actions{display:flex;gap:9px;margin-top:18px}
+.btn{flex:1;padding:10px 12px;border-radius:10px;font-size:12.5px;border:1px solid var(--line-2);color:var(--text-2);text-align:center}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1A1206;font-weight:600}
+.btn:hover{filter:brightness(1.1)}
+
+/* ---- 底部阅读器 ---- */
+.reader-head{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:12px;color:var(--text-2)}
+.reader-head .now{color:var(--text)}
+.reader-head .prog{color:var(--text-3)}
+.reader-head .spacer{flex:1}
+.reader-body{flex:1;display:flex;gap:18px;padding:14px 22px;overflow-y:auto}
+.reader-text{flex:1;max-width:640px;display:grid;gap:14px;line-height:1.9}
+.reader-text p{color:#C9D2DD;font-size:13px;font-family:"Noto Serif SC",Georgia,serif}
+.anchor{color:var(--blue);border-bottom:1px dashed var(--blue);cursor:pointer;padding:0 1px}
+.margin-notes{width:210px;border-left:1px solid var(--line);padding-left:16px;display:grid;gap:12px;align-content:start}
+.note{background:var(--panel-2);border:1px solid var(--line);border-left:2px solid var(--gold);border-radius:10px;padding:11px;font-size:11.5px;color:var(--text-2);line-height:1.7}
+.note .n-tag{font-size:10px;color:var(--gold);margin-bottom:5px;letter-spacing:.5px}
+
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+
+<div class="workspace">
+
+  <!-- 顶部工具条 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="cover"></div>
+      <div>
+        <div class="brand-title">《JavaScript 高级程序设计（第 3 版）》</div>
+        <div class="brand-sub">BookLoom · 结构地图</div>
+      </div>
+    </div>
+    <nav class="tabs" id="viewTabs">
+      <button class="tab active" data-view="map">章节图</button>
+      <button class="tab" data-view="tree">层级树</button>
+      <button class="tab" data-view="concept">概念网络</button>
+      <button class="tab" data-view="radial">脉络弧线</button>
+      <button class="tab" data-view="cloud">词云对比</button>
+    </nav>
+    <div class="top-spacer"></div>
+    <label class="gate"><span>只看当前进度</span><span class="switch on" id="gateSwitch"></span></label>
+    <div class="search"><span>⌕</span><input placeholder="搜索章节 / 概念 / 原文片段"></div>
+    <button class="icon-btn" title="路径模式">⌖</button>
+    <button class="icon-btn" title="导出离线 HTML">⇩</button>
+    <button class="icon-btn" title="批注设置">⚙</button>
+  </header>
+
+  <!-- 左侧章节树 -->
+  <aside class="sidebar">
+    <div class="side-head">章节树</div>
+    <div class="tree">
+      <div class="node"><span class="ch-no">1</span><span class="ch-name">JavaScript 简介</span><span class="st read">已读</span></div>
+      <div class="node"><span class="ch-no">2</span><span class="ch-name">JavaScript 实现</span><span class="st read">已读</span></div>
+      <div class="node active"><span class="ch-no">3</span><span class="ch-name">ECMAScript 基础</span><span class="st now">当前</span></div>
+      <div class="sub">
+        <div class="node"><span class="ch-no">3.1</span><span class="ch-name">语法与类型</span></div>
+        <div class="node"><span class="ch-no">3.2</span><span class="ch-name">变量与作用域</span></div>
+      </div>
+      <div class="node ghost"><span class="ch-no">4</span><span class="ch-name">引用类型</span><span class="st ghost">未读</span></div>
+      <div class="node ghost"><span class="ch-no">5</span><span class="ch-name">函数表达式</span><span class="st ghost">未读</span></div>
+      <div class="node ghost"><span class="ch-no">6</span><span class="ch-name">面向对象</span><span class="st ghost">未读</span></div>
+    </div>
+  </aside>
+
+  <!-- 中央画布：章节关系图 -->
+  <main class="canvas">
+    <section class="view active" id="view-map">
+      <svg viewBox="0 0 760 520" preserveAspectRatio="xMidYMid meet">
+        <!-- 结构边：细灰实线 -->
+        <g class="e-struct">
+          <line x1="150" y1="120" x2="290" y2="80"/>
+          <line x1="150" y1="120" x2="200" y2="280"/>
+          <line x1="200" y1="280" x2="380" y2="230"/>
+          <line x1="380" y1="230" x2="520" y2="300"/>
+        </g>
+        <!-- 主题相似：虚线 -->
+        <g class="e-theme">
+          <line x1="290" y1="80" x2="200" y2="280"/>
+        </g>
+        <!-- 概念共享：蓝曲线 -->
+        <g class="e-concept">
+          <path d="M150,120 C240,180 300,190 380,230"/>
+          <path d="M200,280 C320,320 420,315 520,300"/>
+        </g>
+        <!-- 论证承接：金棕粗实线 -->
+        <g class="e-argue">
+          <line x1="196" y1="292" x2="376" y2="242"/>
+          <line x1="386" y1="242" x2="514" y2="306"/>
+        </g>
+
+        <g class="g-node n-blue">
+          <circle class="main" cx="150" cy="120" r="26"/>
+          <text class="num" x="150" y="124">1</text><text class="label" x="150" y="165">简介</text>
+        </g>
+        <g class="g-node n-blue">
+          <circle class="main" cx="290" cy="80" r="22"/>
+          <text class="num" x="290" y="84">2</text><text class="label" x="290" y="122">实现</text>
+        </g>
+        <g class="g-node n-green">
+          <circle class="main" cx="200" cy="280" r="24"/>
+          <text class="num" x="200" y="284">3</text><text class="label" x="200" y="325">类型</text>
+        </g>
+        <g class="g-node n-green sel">
+          <circle class="main" cx="380" cy="230" r="30"/>
+          <text class="num" x="380" y="234">4</text><text class="label" x="380" y="282">作用域</text>
+        </g>
+        <g class="g-node n-gold ghost">
+          <circle class="main" cx="520" cy="300" r="20"/>
+          <text class="num" x="520" y="304">5</text><text class="label" x="520" y="338">引用类型</text>
+        </g>
+        <g class="g-node n-gold ghost">
+          <circle class="main" cx="610" cy="150" r="20"/>
+          <text class="num" x="610" y="154">6</text><text class="label" x="610" y="188">函数</text>
+        </g>
+      </svg>
+
+      <div class="float-cloud">
+        <h5>当前范围 · 高频词</h5>
+        <div class="cloud-words">
+          <span style="font-size:15px">作用域</span><span style="font-size:12px">类型</span>
+          <span style="font-size:13px">变量</span><span style="font-size:11px">对象</span>
+          <span style="font-size:12px">函数</span><span style="font-size:10px">原型</span>
+        </div>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><span class="legend-line" style="border-top:1.5px solid var(--e-struct)"></span>结构关系</div>
+        <div class="legend-item"><span class="legend-line" style="border-top:1.5px dashed var(--e-theme)"></span>主题相似</div>
+        <div class="legend-item"><span class="legend-line" style="border-top:1.5px solid var(--e-concept)"></span>概念共享</div>
+        <div class="legend-item"><span class="legend-line" style="border-top:2.5px solid var(--e-argue)"></span>论证承接</div>
+      </div>
+      <div class="hint">结构预习：先判断哪些章是核心论证链、哪些是可跳读的支线，再决定阅读顺序。</div>
+    </section>
+  </main>
+
+  <!-- 右侧面板：章节卡 -->
+  <aside class="right">
+    <div class="panel active" id="panel-chapter">
+      <span class="ch-tag">● 第 4 章 · 当前阅读</span>
+      <div class="ch-title">变量与作用域</div>
+      <div class="ch-meta">
+        <span>篇幅 <b>32 段</b></span><span>概念密度 <b>11</b></span><span>置信度 <b style="color:var(--gold)">中</b></span>
+      </div>
+      <div class="section-label">本章摘要（抽取式）</div>
+      <p style="font-size:12px;color:var(--text-2);line-height:1.8">
+        作用域决定变量在何处可被访问：函数创建独立作用域，嵌套内层可读取外层声明，反之则不可；块级作用域由 let / const 划定，与函数作用域并存。
+      </p>
+      <div class="section-label">本章关键词</div>
+      <div class="kw"><span>作用域</span><span>变量</span><span>闭包</span><span>函数</span></div>
+      <div class="section-label">关联章节（按关系类型）</div>
+      <div class="rel-list">
+        <div class="rel"><span class="r-ic">⤳</span><div class="r-main"><div class="r-t">第 2 章 · JavaScript 实现</div><div class="r-d">共享概念：变量、函数</div></div><span class="r-type">概念共享</span></div>
+        <div class="rel"><span class="r-ic">⤳</span><div class="r-main"><div class="r-t">第 3 章 · 类型系统</div><div class="r-d">为本文提供前提概念「类型」</div></div><span class="r-type" style="color:var(--gold)">论证承接</span></div>
+        <div class="rel"><span class="r-ic">⤳</span><div class="r-main"><div class="r-t">第 7 章 · 面向对象</div><div class="r-d">主题相似度 0.72（推断关系）</div></div><span class="r-type" style="color:var(--text-3)">主题相似</span></div>
+      </div>
+      <div class="card-actions">
+        <button class="btn primary">回到原文</button>
+        <button class="btn">在图谱中聚焦</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 底部抽屉：原文阅读器 -->
+  <footer class="reader">
+    <div class="reader-head">
+      <span class="now">第 4 章 · 变量与作用域</span>
+      <span class="prog">段落 12 / 32</span>
+      <span style="color:var(--line-2)">|</span>
+      <span style="color:var(--text-3)">概念锚点以虚线下划线标记</span>
+      <div class="spacer"></div>
+      <button class="icon-btn" title="收起 / 展开">—</button>
+    </div>
+    <div class="reader-body">
+      <div class="reader-text">
+        <p><span class="anchor">函数</span>调用时会创建自己的<span class="anchor">作用域</span>，函数内部声明的变量在外层不可见；嵌套函数则可以沿作用域链读取外层的<span class="anchor">变量</span>与参数。</p>
+        <p>与早期 var 的函数作用域不同，let 与 const 声明在代码块内部形成块级作用域，离开块后绑定即不可访问。</p>
+      </div>
+      <div class="margin-notes">
+        <div class="note"><div class="n-tag">批注 · 划线</div>此处与第 2 章的变量声明方式对照：注意 var 提升与块级绑定的差异。</div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+const tabs = document.querySelectorAll('#viewTabs .tab')
+tabs.forEach((t) => t.addEventListener('click', () => {
+  tabs.forEach((x) => x.classList.toggle('active', x === t))
+}))
+document.getElementById('gateSwitch').addEventListener('click', function(){ this.classList.toggle('on') })
+</script>
+</body>
+</html>
