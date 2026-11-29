@@ -34,10 +34,19 @@ export function createBookLoomPlugin() {
 }
 
 // 面板主区只作为入口：内嵌同源托管的独立 HTML 互动页（/ui），工作台与原文阅读器都在该页内。
+// 主帧持有原生落盘通道（dshDesktop.fileActions.save）；iframe 与主帧同源，加载后把该通道注入 iframe，
+// 作为后端 fs 落盘不可用时的兜底；web/离线场景再回退浏览器锚点下载。
 function PanelFrame() {
+  const iframeRef = useRef(null)
+  const exposeSaveBridge = () => {
+    const win = iframeRef.current?.contentWindow
+    if (!win) return
+    const desktop = window.dshDesktop?.fileActions
+    win.__bookLoomSave = typeof desktop?.save === 'function' ? desktop.save.bind(desktop) : undefined
+  }
   return (
     <div className="bl-panel-frame">
-      <iframe className="bl-panel-frame-iframe" src={`${API}/ui`} title="书脉 BookLoom 互动网页" />
+      <iframe ref={iframeRef} className="bl-panel-frame-iframe" src={`${API}/ui`} title="书脉 BookLoom 互动网页" onLoad={exposeSaveBridge} />
     </div>
   )
 }
@@ -67,6 +76,7 @@ export function BookLoomApp() {
   const [pathDraft, setPathDraft] = useState({ startId: '', targetId: '', type: 'all' })
   const [currentReadingId, setCurrentReadingId] = useState('')
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const [exportNote, setExportNote] = useState('')
   const refreshTimer = useRef(null)
 
   const refresh = useCallback(async () => {
@@ -115,6 +125,19 @@ export function BookLoomApp() {
       setView(next.profile?.primaryView || DEFAULT_PROFILE.primaryView)
       history.replaceState(null, '', `${API}/ui/${encodeURIComponent(id)}`)
     } catch (reason) { setError(messageOf(reason)) }
+  }, [])
+
+  const handleExport = useCallback(async (id, title) => {
+    setError('')
+    setExportNote('')
+    try {
+      const saved = await api(`/books/${encodeURIComponent(id)}/export.file`)
+      const mb = (saved.size / 1024 / 1024).toFixed(1)
+      setExportNote(`离线网页已保存：${saved.fileName}（${mb} MB）${saved.path}`)
+    } catch (reason) {
+      setError(messageOf(reason))
+      fallbackDownloadHtml(id, title)
+    }
   }, [])
 
   async function importFile(file, encoding) {
@@ -187,7 +210,7 @@ export function BookLoomApp() {
       <label className="bl-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜索章节、概念或原文" /></label>
       <button className={`bl-icon-command ${pathMode ? 'active' : ''}`} onClick={() => setPathMode((value) => !value)} title="路径模式" aria-label="路径模式"><Focus size={17} /></button>
       {!window.__BOOK_LOOM_EMBEDDED__ && (
-        <button className="bl-icon-command" onClick={() => downloadExport(book.id)} title="导出离线 HTML 网页" aria-label="导出离线 HTML 网页"><FileDown size={17} /></button>
+        <button className="bl-icon-command" onClick={() => handleExport(book.id, book.title)} title="导出离线 HTML 网页" aria-label="导出离线 HTML 网页"><FileDown size={17} /></button>
       )}
       <button className={`bl-icon-command ${settingsOpen ? 'active' : ''}`} onClick={() => setSettingsOpen((value) => !value)} title="批注设置" aria-label="批注设置"><Settings2 size={17} /></button>
       <ProgressControl book={book} onChange={async (progress, progressiveReveal) => {
@@ -199,6 +222,7 @@ export function BookLoomApp() {
     {settingsOpen && <AnnotationSettings colors={book.userState?.annotationColors || DEFAULT_ANNOTATION_COLORS} onChange={async (annotationColors) => { const userState = await api(`/books/${book.id}/settings`, { method: 'POST', body: { annotationColors } }); setBook((current) => ({ ...current, userState })) }} onClose={() => setSettingsOpen(false)} />}
     {book.analysisStatus === 'processing' && <div className="bl-processing"><LoaderCircle className="bl-spin" size={15} />正在补齐概念与关系</div>}
     {error && <div className="bl-banner" role="alert"><CircleAlert size={16} />{error}<button onClick={() => setError('')} title="关闭"><X size={15} /></button></div>}
+    {exportNote && <div className="bl-banner bl-success" role="status"><Check size={16} /><span>{exportNote}</span><button onClick={() => setExportNote('')} title="关闭"><X size={15} /></button></div>}
     {query && <SearchResults results={results} onSelect={(item) => { setSelected(item); setReaderOpen(item.kind !== 'concept') }} />}
     <div className="bl-workspace">
       <ChapterTree chapters={book.chapters} visible={visible} selected={selected} onSelect={(item) => { setSelected({ kind: 'chapter', id: item.id }); setReaderOpen(true) }} />
@@ -605,13 +629,23 @@ function routeBookId() {
   return match ? decodeURIComponent(match[1]) : ''
 }
 
-function downloadExport(id) {
+// 回退通道：后端 fs 落盘不可用时（纯浏览器/离线场景），优先走宿主原生下载桥，再回退浏览器锚点。
+function fallbackDownloadHtml(id, title) {
+  const safe = String(title || 'book-loom').replace(/[\\/:*?"<>|\r\n]+/g, ' ').trim().replace(/\s+/g, '-') || 'book-loom'
+  const url = `${API}/books/${encodeURIComponent(id)}/export.html`
+  const name = `book-loom-${safe}.html`
+  const bridge = window.__bookLoomSave
+  if (typeof bridge === 'function') {
+    Promise.resolve(bridge({ url, name, mediaType: 'text/html', mode: 'download' })).catch((reason) => {
+      window.alert(`导出失败：${messageOf(reason)}`)
+    })
+    return
+  }
   const anchor = document.createElement('a')
-  anchor.href = `${API}/books/${encodeURIComponent(id)}/export.html`
-  anchor.download = ''
+  anchor.href = url
+  anchor.download = name
   document.body.append(anchor)
   anchor.click()
-  anchor.remove()
 }
 
 async function api(path, options = {}) {
