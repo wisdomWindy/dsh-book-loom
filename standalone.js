@@ -23773,6 +23773,14 @@
     ["path", { d: "m15 5 4 4", key: "1mk7zo" }]
   ]);
 
+  // node_modules/lucide-react/dist/esm/icons/refresh-cw.js
+  var RefreshCw = createLucideIcon("RefreshCw", [
+    ["path", { d: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8", key: "v9h5vc" }],
+    ["path", { d: "M21 3v5h-5", key: "1q7to0" }],
+    ["path", { d: "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16", key: "3uifl3" }],
+    ["path", { d: "M8 16H3v5", key: "1cv678" }]
+  ]);
+
   // node_modules/lucide-react/dist/esm/icons/scissors.js
   var Scissors = createLucideIcon("Scissors", [
     ["circle", { cx: "6", cy: "6", r: "3", key: "1lh9wr" }],
@@ -24733,6 +24741,20 @@
 .bl-entry{position:relative;overflow:auto}.bl-entry-header{height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 18px;border-bottom:1px solid var(--dsw-alias-border-secondary)}.bl-entry-header>div{display:flex;align-items:center;gap:8px}.bl-entry h1{font-size:16px}.bl-entry-actions{display:flex;gap:8px;padding:0 12px 12px}.bl-entry-actions .bl-command{flex:1;height:30px;padding:0 10px}.bl-entry .bl-book-card{min-height:0}.bl-entry .bl-book-open{padding-bottom:12px}
 .bl-tree-scroll{width:100%;height:100%;overflow:auto;min-width:0;min-height:0}.bl-tree-scroll .bl-graph{display:block;width:max-content;min-width:100%;height:auto}
 .bl-tip{fill:var(--dsw-alias-bg-elevated);stroke:var(--dsw-alias-border-primary);stroke-width:1;rx:8}.bl-tip-t{fill:var(--dsw-alias-label-primary);font-size:11px;font-weight:600}.bl-tip-s{fill:var(--dsw-alias-label-tertiary);font-size:9.5px}.bl-node.neighbor{opacity:.95}
+/* 流程靶图 */
+.bl-loop-wrap{position:relative;width:100%;height:100%}.bl-loop-svg{display:block;width:100%;height:100%}.bl-loop-track{fill:none;stroke:var(--dsw-alias-border-secondary);stroke-width:2;opacity:.5}.bl-loop-node{cursor:pointer}.bl-loop-node .bl-loop-card{fill:var(--dsw-alias-bg-elevated);stroke:var(--dsw-alias-border-primary);stroke-width:1.2;rx:10}.bl-loop-node.selected .bl-loop-card{stroke:var(--dsw-alias-label-brand);filter:drop-shadow(0 0 12px rgba(143,123,246,.7))}.bl-loop-node.dimmed{opacity:.28}.bl-loop-title{fill:var(--dsw-alias-label-primary);font-size:11px;font-weight:600}.bl-loop-sub{fill:var(--dsw-alias-label-tertiary);font-size:9px}.bl-loop-center{fill:var(--dsw-alias-label-primary);font-size:17px;font-weight:700}.bl-loop-center-sub{fill:var(--dsw-alias-label-tertiary);font-size:10px}.bl-loop-note{fill:var(--dsw-alias-label-secondary);font-size:10px}.bl-loop-arrow{stroke:var(--dsw-alias-label-brand);stroke-width:1.4;fill:none;opacity:.7}
+/* 概念分组胶囊墙 */
+.bl-concept-wall{display:flex;flex-direction:column;gap:14px;padding:2px 0}.bl-wall-group h3{margin:0 0 7px;font-size:11px;color:var(--dsw-alias-label-tertiary);font-weight:600}.bl-wall-chips{display:flex;flex-wrap:wrap;gap:6px}.bl-wall-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:1px solid var(--dsw-alias-border-secondary);border-radius:14px;background:var(--dsw-alias-bg-elevated);font-size:12px;color:var(--dsw-alias-label-secondary)}.bl-wall-chip:hover{background:var(--dsw-alias-bg-hover);border-color:var(--dsw-alias-border-focus)}.bl-wall-chip.active{background:var(--dsw-alias-bg-selected);color:var(--dsw-alias-label-primary);border-color:var(--dsw-alias-label-brand)}.bl-wall-chip small{font-size:9px;color:var(--dsw-alias-label-tertiary)}.bl-wall-more{margin-top:2px;color:var(--dsw-alias-label-link);background:transparent;font-size:11px}.bl-pair-badge{display:inline-grid;place-items:center;min-width:15px;height:15px;padding:0 3px;border-radius:5px;background:var(--dsw-alias-bg-selected);color:var(--dsw-alias-label-warning);font-size:9px}
+/* 边关系标签 */
+.bl-edge-label{fill:var(--dsw-alias-label-tertiary);font-size:9px}.bl-edge-label-bg{fill:var(--dsw-alias-bg-base);opacity:.85}
+/* 详情卡分层 */
+.bl-detail-section{margin-top:16px}.bl-detail-section>h3{margin:0 0 8px;font-size:12px}.bl-detail-lead{color:var(--dsw-alias-label-secondary);margin:6px 0 0}.bl-detail-meta-row{display:flex;flex-wrap:wrap;gap:8px 16px;margin:8px 0}.bl-detail-meta-row>div{display:flex;flex-direction:column;gap:2px}.bl-detail-meta-row span{font-size:10px;color:var(--dsw-alias-label-tertiary)}.bl-detail-meta-row strong{font-size:12px;font-weight:600}.bl-step-list{display:flex;flex-direction:column;gap:3px}.bl-step-item{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 8px;padding:7px;background:transparent;text-align:left;border-radius:6px}.bl-step-item:hover{background:var(--dsw-alias-bg-hover)}.bl-step-item.active{background:var(--dsw-alias-bg-selected)}.bl-step-num{display:grid;place-items:center;width:20px;height:20px;border:1px solid var(--dsw-alias-border-secondary);border-radius:50%;font-size:10px;color:var(--dsw-alias-label-tertiary)}.bl-step-item.active .bl-step-num{border-color:var(--dsw-alias-label-brand);color:var(--dsw-alias-label-brand)}.bl-step-title{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bl-step-hint{grid-column:2;font-size:10px;color:var(--dsw-alias-label-tertiary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 段落类型分色 */
+.bl-reader-content p.role-concept{border-left:2px solid var(--dsw-alias-label-brand);padding-left:10px}.bl-reader-content p.role-example{border-left:2px solid var(--dsw-alias-label-link);padding-left:10px}.bl-reader-content p.role-contrast{border-left:2px solid var(--dsw-alias-label-warning);padding-left:10px}.bl-reader-content p.role-other{border-left:2px solid var(--dsw-alias-label-tertiary);padding-left:10px;opacity:.82}.bl-role-tag{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:6px;font-size:9px;vertical-align:1px}.bl-role-tag.concept{background:color-mix(in srgb,var(--dsw-alias-label-brand) 18%,transparent);color:var(--dsw-alias-label-brand)}.bl-role-tag.example{background:color-mix(in srgb,var(--dsw-alias-label-link) 18%,transparent);color:var(--dsw-alias-label-link)}.bl-role-tag.contrast{background:color-mix(in srgb,var(--dsw-alias-label-warning) 18%,transparent);color:var(--dsw-alias-label-warning)}.bl-role-tag.other{background:var(--dsw-alias-bg-elevated);color:var(--dsw-alias-label-tertiary)}
+/* 阅读阶段标签 */
+.bl-stage{display:inline-flex;align-items:center;padding:2px 9px;border:1px solid var(--dsw-alias-border-secondary);border-radius:10px;font-size:10px;color:var(--dsw-alias-label-secondary)}.bl-stage.mid{border-color:var(--dsw-alias-label-brand);color:var(--dsw-alias-label-brand)}.bl-stage.done{color:var(--dsw-alias-label-success)}
+/* 关系清单 */
+.bl-relation-list{display:flex;flex-direction:column;gap:2px}.bl-relation-list button{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:2px 7px;padding:7px;background:transparent;text-align:left;border-radius:6px}.bl-relation-list button:hover{background:var(--dsw-alias-bg-hover)}.bl-relation-list i{margin-top:7px}.bl-relation-list small{color:var(--dsw-alias-label-tertiary);font-size:10px}
 `;
 
   // lib/profile.js
@@ -24749,6 +24771,7 @@
     timeline: { label: "\u65F6\u95F4\u8F74", layout: "timeline" },
     cluster: { label: "\u4E3B\u9898\u7C07", layout: "cluster" },
     radial: { label: "\u8109\u7EDC\u5F27\u7EBF", layout: "radial" },
+    loop: { label: "\u6D41\u7A0B\u9776\u56FE", layout: "loop" },
     concepts: { label: "\u6982\u5FF5\u7F51\u7EDC", layout: "graph" },
     words: { label: "\u8BCD\u4E91\u5BF9\u6BD4", layout: "cloud" }
   });
@@ -24760,7 +24783,7 @@
       thread: "\u8BBA\u8BC1\u627F\u63A5 + \u6982\u5FF5\u5171\u4EAB",
       primaryView: "chapters",
       layout: "force",
-      views: ["chapters", "concepts", "radial", "words"],
+      views: ["chapters", "concepts", "radial", "loop", "words"],
       emphasize: ["argument", "concept"],
       deemphasize: ["structure"],
       hint: "\u4EE5\u8BBA\u8BC1\u94FE\u4E3A\u4E3B\u7EBF\uFF0C\u6CBF\u524D\u63D0\u2014\u53CD\u9A73\u2014\u5EF6\u4F38\u8FFD\u8E2A\u6982\u5FF5\u542B\u4E49\u6F02\u79FB\u3002"
@@ -24772,7 +24795,7 @@
       thread: "\u524D\u7F6E\u4F9D\u8D56 + \u7AE0\u8282\u9012\u8FDB",
       primaryView: "tree",
       layout: "tree",
-      views: ["tree", "concepts", "chapters", "words"],
+      views: ["tree", "concepts", "chapters", "loop", "words"],
       emphasize: ["structure"],
       deemphasize: ["argument"],
       hint: "\u6309\u77E5\u8BC6\u5C42\u7EA7\u4E0E\u524D\u7F6E\u4F9D\u8D56\u7EC4\u7EC7\uFF0C\u5148\u770B\u4E3B\u5E72\u7AE0\u8282\u518D\u6DF1\u5165\u5206\u652F\u3002"
@@ -24784,7 +24807,7 @@
       thread: "\u4EBA\u7269\u5173\u7CFB + \u60C5\u8282\u652F\u7EBF",
       primaryView: "graph",
       layout: "graph",
-      views: ["graph", "radial", "concepts", "words"],
+      views: ["graph", "radial", "loop", "concepts", "words"],
       emphasize: ["concept"],
       deemphasize: ["argument"],
       hint: "\u4EE5\u4EBA\u7269\u5173\u7CFB\u4E0E\u60C5\u8282\u652F\u7EBF\u4E3A\u4E3B\u7EBF\uFF0C\u6CBF\u65F6\u95F4\u8109\u7EDC\u8FFD\u8E2A\u4EBA\u7269\u4EA4\u96C6\u3002"
@@ -24796,7 +24819,7 @@
       thread: "\u4E8B\u4EF6\u56E0\u679C + \u9636\u6BB5\u5206\u671F",
       primaryView: "timeline",
       layout: "timeline",
-      views: ["timeline", "radial", "concepts", "words"],
+      views: ["timeline", "radial", "loop", "concepts", "words"],
       emphasize: ["argument", "theme"],
       deemphasize: ["structure"],
       hint: "\u6309\u65F6\u95F4\u8F74\u4E0E\u56E0\u679C\u94FE\u68B3\u7406\u4E8B\u4EF6\u5206\u671F\u4E0E\u524D\u540E\u627F\u63A5\u3002"
@@ -24808,7 +24831,7 @@
       thread: "\u4E3B\u9898\u76F8\u4F3C + \u610F\u8C61\u7C07",
       primaryView: "cluster",
       layout: "cluster",
-      views: ["cluster", "words", "concepts"],
+      views: ["cluster", "loop", "words", "concepts"],
       emphasize: ["theme", "concept"],
       deemphasize: ["argument"],
       hint: "\u4EE5\u4E3B\u9898\u7C07\u4E0E\u610F\u8C61\u8BCD\u4E91\u4E3A\u4E3B\uFF0C\u5F31\u5316\u7AE0\u8282\u5C42\u7EA7\u4E0E\u8BBA\u8BC1\u94FE\u3002"
@@ -24842,6 +24865,37 @@
     concept: { token: "--dsw-alias-label-link", width: 1.5, dash: [] },
     argument: { token: "--dsw-alias-label-warning", width: 2.5, dash: [] }
   };
+  function paragraphRole(text) {
+    const t = String(text || "");
+    if (/(例如|比如|举例|譬如|以.{1,6}为例|案例|譬如说)/.test(t)) return "example";
+    if (/(对比|相比|相反|类比|如同|好比|犹如|不同于|而不是|对照)/.test(t)) return "contrast";
+    if (/(？|\?|是否|如何|为什么|什么是|怎么|为何)/.test(t)) return "other";
+    return "concept";
+  }
+  var ROLE_LABELS = { concept: "\u77E5\u8BC6\u70B9", example: "\u4F8B\u5B50", contrast: "\u7C7B\u6BD4", other: "\u5176\u4ED6" };
+  function groupConceptsByChapter(concepts, chapters) {
+    const byChapter = /* @__PURE__ */ new Map();
+    for (const concept of concepts) {
+      const chapterId = concept.firstChapterId || concept.occurrences && concept.occurrences[0] && concept.occurrences[0].chapterId;
+      const chapter = chapters.find((item) => item.id === chapterId);
+      const key = chapter ? chapter.title : "\u5176\u4ED6\u7AE0\u8282";
+      if (!byChapter.has(key)) byChapter.set(key, []);
+      byChapter.get(key).push(concept);
+    }
+    return [...byChapter.entries()].map(([title, items]) => ({ title, items: items.sort((a2, b) => b.frequency - a2.frequency) }));
+  }
+  function isPairConcept(label) {
+    const text = String(label || "");
+    return /(vs\.?|VS\.?|versus)/.test(text) || /^[^/]{1,6}\/[^/]{1,6}$/.test(text);
+  }
+  function readingStage(index2, total) {
+    if (total <= 1) return "mid";
+    const ratio = index2 / (total - 1);
+    if (ratio < 0.34) return "before";
+    if (ratio > 0.66) return "after";
+    return "mid";
+  }
+  var STAGE_LABELS = { before: "\u8BFB\u524D", mid: "\u8BFB\u4E2D", after: "\u8BFB\u540E" };
   var BookLoomBoundary = class extends React.Component {
     constructor(props) {
       super(props);
@@ -24862,11 +24916,11 @@
     const [state, setState] = useState(() => window.__BOOK_LOOM_STATE__ || { books: [], jobs: [], capabilities: {} });
     const [book, setBook] = useState(() => window.__BOOK_LOOM_BOOK__ || null);
     const [preview, setPreview] = useState(null);
-    const [view, setView] = useState("chapters");
-    const [selected, setSelected] = useState(null);
+    const [view, setView] = useState(() => window.__BOOK_LOOM_BOOK__?.profile?.primaryView || "chapters");
+    const [selected, setSelected] = useState(() => window.__BOOK_LOOM_SELECTED__ || null);
     const [filters, setFilters] = useState(/* @__PURE__ */ new Set(["structure", "theme", "concept", "argument"]));
     const [query, setQuery] = useState("");
-    const [readerOpen, setReaderOpen] = useState(false);
+    const [readerOpen, setReaderOpen] = useState(() => window.__BOOK_LOOM_READER_OPEN__ === true);
     const [error, setError] = useState("");
     const [uploading, setUploading] = useState(false);
     const [pathMode, setPathMode] = useState(false);
@@ -25032,7 +25086,7 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
     } }), /* @__PURE__ */ React.createElement("div", { className: "bl-workspace" }, /* @__PURE__ */ React.createElement(ChapterTree, { chapters: book.chapters, visible, selected, onSelect: (item) => {
       setSelected({ kind: "chapter", id: item.id });
       setReaderOpen(true);
-    } }), /* @__PURE__ */ React.createElement("section", { className: "bl-canvas" }, activeView === "chapters" && /* @__PURE__ */ React.createElement(ChapterGraph, { book, chapters: visible, filters, selected, path: pathResult, currentReadingId, onSelect: chooseGraphItem }), activeView === "graph" && /* @__PURE__ */ React.createElement(ChapterGraph, { book, chapters: visible, filters, selected, path: pathResult, currentReadingId, onSelect: chooseGraphItem }), activeView === "tree" && /* @__PURE__ */ React.createElement(TreeView, { book, chapters: visible, selected, currentReadingId, onSelect: chooseGraphItem }), activeView === "timeline" && /* @__PURE__ */ React.createElement(TimelineView, { book, chapters: visible, selected, currentReadingId, onSelect: chooseGraphItem }), activeView === "cluster" && /* @__PURE__ */ React.createElement(ClusterView, { book, chapters: visible, selected, currentReadingId, onSelect: chooseGraphItem }), activeView === "radial" && /* @__PURE__ */ React.createElement(RadialView, { book, chapters: visible, selected, path: pathResult, currentReadingId, onSelect: chooseGraphItem }), activeView === "concepts" && /* @__PURE__ */ React.createElement(ConceptGraph, { book, chapters: visible, selected, currentReadingId, onSelect: chooseGraphItem }), activeView === "words" && /* @__PURE__ */ React.createElement(WordCloud, { book, selected, onSelect: setSelected }), /* @__PURE__ */ React.createElement(RelationLegend, { filters, setFilters })), /* @__PURE__ */ React.createElement(DetailPanel, { book, selection, onSelect: (value) => {
+    } }), /* @__PURE__ */ React.createElement("section", { className: "bl-canvas" }, activeView === "chapters" && /* @__PURE__ */ React.createElement(ChapterGraph, { book, chapters: visible, filters, selected, path: pathResult, currentReadingId, onSelect: chooseGraphItem }), activeView === "graph" && /* @__PURE__ */ React.createElement(ChapterGraph, { book, chapters: visible, filters, selected, path: pathResult, currentReadingId, onSelect: chooseGraphItem }), activeView === "tree" && /* @__PURE__ */ React.createElement(TreeView, { book, chapters: visible, selected, currentReadingId, onSelect: chooseGraphItem }), activeView === "timeline" && /* @__PURE__ */ React.createElement(TimelineView, { book, chapters: visible, selected, currentReadingId, onSelect: chooseGraphItem }), activeView === "cluster" && /* @__PURE__ */ React.createElement(ClusterView, { book, chapters: visible, selected, currentReadingId, onSelect: chooseGraphItem }), activeView === "radial" && /* @__PURE__ */ React.createElement(RadialView, { book, chapters: visible, selected, path: pathResult, currentReadingId, onSelect: chooseGraphItem }), activeView === "loop" && /* @__PURE__ */ React.createElement(LoopView, { book, chapters: visible, selected, currentReadingId, onSelect: chooseGraphItem }), activeView === "concepts" && /* @__PURE__ */ React.createElement(ConceptGraph, { book, chapters: visible, selected, currentReadingId, onSelect: chooseGraphItem }), activeView === "words" && /* @__PURE__ */ React.createElement(WordCloud, { book, selected, onSelect: setSelected }), /* @__PURE__ */ React.createElement(RelationLegend, { filters, setFilters })), /* @__PURE__ */ React.createElement(DetailPanel, { book, selection, onSelect: (value) => {
       setSelected(value);
       setReaderOpen(true);
     } })), /* @__PURE__ */ React.createElement(Reader, { book, selection, open: readerOpen, onOpen: setReaderOpen, onBook: setBook, onSelect: setSelected, onVisibleChapter: setCurrentReadingId, annotationColors: book.userState?.annotationColors || DEFAULT_ANNOTATION_COLORS }));
@@ -25163,7 +25217,10 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
       if (!source || !target) return null;
       const onFocus = focusId && (sourceId === focusId || targetId === focusId);
       const dimmed = focusId && !onFocus || pathActive && !pathEdges.has(link2.id);
-      return /* @__PURE__ */ React.createElement("line", { key: link2.id, className: `bl-edge ${link2.type} ${selected?.id === link2.id ? "selected" : ""} ${pathEdges.has(link2.id) ? "path" : ""} ${onFocus ? "active" : ""} ${dimmed ? "dimmed" : ""}`, x1: source.x, y1: source.y, x2: target.x, y2: target.y, onClick: () => onSelect(link2) });
+      const label = RELATION_LABELS[link2.type] || "\u5173\u8054";
+      const mx = (source.x + target.x) / 2;
+      const my = (source.y + target.y) / 2;
+      return /* @__PURE__ */ React.createElement("g", { key: link2.id }, /* @__PURE__ */ React.createElement("line", { className: `bl-edge ${link2.type} ${selected?.id === link2.id ? "selected" : ""} ${pathEdges.has(link2.id) ? "path" : ""} ${onFocus ? "active" : ""} ${dimmed ? "dimmed" : ""}`, x1: source.x, y1: source.y, x2: target.x, y2: target.y, onClick: () => onSelect(link2) }), !dimmed && links.length <= 120 && /* @__PURE__ */ React.createElement("text", { className: "bl-edge-label", x: mx, y: my, textAnchor: "middle", dy: "-3" }, label));
     }), positions.map((node) => {
       const dimmed = focusId && node.id !== focusId && !neighbors.has(node.id) || pathActive && !pathNodes.has(node.id);
       const neighbor = focusId && node.id !== focusId && neighbors.has(node.id);
@@ -25424,6 +25481,22 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
       } }, /* @__PURE__ */ React.createElement("circle", { r: mode === "concept" ? 8 + Math.min(16, conceptCount) : 9 + Math.min(12, (chapter.keywords?.length || 0) / 2) }), /* @__PURE__ */ React.createElement("text", { textAnchor: x < center2 ? "end" : "start", x: x < center2 ? -16 : 16, y: "4" }, chapter.title));
     }), /* @__PURE__ */ React.createElement("text", { className: "bl-radial-center", x: center2, y: center2 - 6, textAnchor: "middle" }, book.title), /* @__PURE__ */ React.createElement("text", { className: "bl-radial-sub", x: center2, y: center2 + 18, textAnchor: "middle" }, chapters.length, " \u4E2A\u53EF\u89C1\u7AE0\u8282")));
   }
+  function LoopView({ book, chapters, selected, currentReadingId, onSelect }) {
+    const center2 = 310;
+    const radius = 205;
+    const count = Math.max(1, chapters.length);
+    const conceptCount = (chapterId) => book.concepts.filter((concept) => concept.occurrences.some((item) => item.chapterId === chapterId)).length;
+    return /* @__PURE__ */ React.createElement("div", { className: "bl-loop-wrap" }, /* @__PURE__ */ React.createElement("svg", { className: "bl-loop-svg", viewBox: "0 0 620 620", role: "img", "aria-label": "\u6D41\u7A0B\u9776\u56FE" }, /* @__PURE__ */ React.createElement("circle", { className: "bl-loop-track", cx: center2, cy: center2, r: radius }), chapters.map((chapter, index2) => {
+      const angle = Math.PI * 2 * index2 / count - Math.PI / 2;
+      const x = center2 + Math.cos(angle) * radius;
+      const y = center2 + Math.sin(angle) * radius;
+      const active = selected?.id === chapter.id;
+      const reading = currentReadingId === chapter.id;
+      return /* @__PURE__ */ React.createElement("g", { key: chapter.id, className: `bl-loop-node ${active ? "selected" : ""} ${reading ? "reading" : ""}`, transform: `translate(${x} ${y})`, role: "button", tabIndex: "0", onClick: () => onSelect({ kind: "chapter", id: chapter.id }), onKeyDown: (event) => {
+        if (event.key === "Enter" || event.key === " ") onSelect({ kind: "chapter", id: chapter.id });
+      } }, /* @__PURE__ */ React.createElement("rect", { className: "bl-loop-card", x: -66, y: -27, width: 132, height: 54, rx: 10 }), /* @__PURE__ */ React.createElement("text", { className: "bl-loop-title", y: -3, textAnchor: "middle" }, chapter.title.slice(0, 11)), /* @__PURE__ */ React.createElement("text", { className: "bl-loop-sub", y: 14, textAnchor: "middle" }, conceptCount(chapter.id), " \u6982\u5FF5"));
+    }), /* @__PURE__ */ React.createElement("text", { className: "bl-loop-center", x: center2, y: center2 - 4, textAnchor: "middle" }, book.title.slice(0, 12)), /* @__PURE__ */ React.createElement("text", { className: "bl-loop-center-sub", x: center2, y: center2 + 18, textAnchor: "middle" }, chapters.length, " \u7AE0 \xB7 \u5FAA\u73AF\u63A8\u8FDB")));
+  }
   function WordCloud({ book, selected, onSelect }) {
     const [chapterIds, setChapterIds] = useState(() => selected?.kind === "chapter" ? [selected.id] : []);
     useEffect(() => {
@@ -25446,15 +25519,41 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
       return next;
     }) }, /* @__PURE__ */ React.createElement("i", null), label)));
   }
+  function ConceptWall({ concepts, chapters, selectedId, onSelect }) {
+    const groups = groupConceptsByChapter(concepts, chapters);
+    const [expanded, setExpanded] = useState(/* @__PURE__ */ new Set());
+    const toggle = (title) => setExpanded((current) => {
+      const next = new Set(current);
+      if (next.has(title)) next.delete(title);
+      else next.add(title);
+      return next;
+    });
+    if (!groups.length) return null;
+    return /* @__PURE__ */ React.createElement("div", { className: "bl-concept-wall" }, groups.map((group) => {
+      const open = expanded.has(group.title);
+      const items = open ? group.items : group.items.slice(0, 6);
+      return /* @__PURE__ */ React.createElement("section", { key: group.title, className: "bl-wall-group" }, /* @__PURE__ */ React.createElement("h3", null, group.title, " \xB7 ", group.items.length), /* @__PURE__ */ React.createElement("div", { className: "bl-wall-chips" }, items.map((concept) => /* @__PURE__ */ React.createElement("button", { key: concept.id, className: `bl-wall-chip ${selectedId === concept.id ? "active" : ""}`, onClick: () => onSelect({ kind: "concept", id: concept.id }) }, /* @__PURE__ */ React.createElement("span", null, concept.label), isPairConcept(concept.label) && /* @__PURE__ */ React.createElement("span", { className: "bl-pair-badge" }, "\u8FA8"), /* @__PURE__ */ React.createElement("small", null, concept.frequency, "\u6B21")))), group.items.length > 6 && /* @__PURE__ */ React.createElement("button", { className: "bl-wall-more", onClick: () => toggle(group.title) }, open ? "\u6536\u8D77" : `\u5C55\u5F00\u5168\u90E8 ${group.items.length} \u9879`));
+    }));
+  }
   function DetailPanel({ book, selection, onSelect }) {
     const profile = book.profile || DEFAULT_PROFILE;
-    if (!selection) return /* @__PURE__ */ React.createElement("aside", { className: "bl-detail" }, /* @__PURE__ */ React.createElement("span", { className: "bl-eyebrow" }, profile.genre, " \xB7 ", profile.structureStrength), /* @__PURE__ */ React.createElement("h2", null, "\u672C\u4E66\u6982\u89C8"), /* @__PURE__ */ React.createElement("div", { className: "bl-stats" }, /* @__PURE__ */ React.createElement("strong", null, book.chapters.length, /* @__PURE__ */ React.createElement("span", null, "\u7AE0\u8282")), /* @__PURE__ */ React.createElement("strong", null, book.concepts.length, /* @__PURE__ */ React.createElement("span", null, "\u6982\u5FF5")), /* @__PURE__ */ React.createElement("strong", null, book.relations.length, /* @__PURE__ */ React.createElement("span", null, "\u5173\u7CFB"))), /* @__PURE__ */ React.createElement("p", { className: "bl-muted" }, profile.hint), /* @__PURE__ */ React.createElement("p", { className: "bl-muted" }, "\u9009\u62E9\u4E00\u4E2A\u7AE0\u8282\u3001\u6982\u5FF5\u6216\u5173\u7CFB\uFF0C\u67E5\u770B\u5B83\u5728\u539F\u6587\u4E2D\u7684\u4F9D\u636E\u3002"));
-    if (selection.kind === "chapter") return /* @__PURE__ */ React.createElement("aside", { className: "bl-detail" }, /* @__PURE__ */ React.createElement("span", { className: "bl-eyebrow" }, "\u7B2C ", selection.value.index + 1, " \u7AE0"), /* @__PURE__ */ React.createElement("h2", null, selection.value.title), /* @__PURE__ */ React.createElement("p", null, selection.value.summary || "\u672C\u7AE0\u6682\u65E0\u53EF\u7528\u7684\u62BD\u53D6\u5F0F\u6458\u8981\u3002"), /* @__PURE__ */ React.createElement("h3", null, "\u5173\u952E\u8BCD"), /* @__PURE__ */ React.createElement("div", { className: "bl-chips" }, selection.value.keywords.slice(0, 10).map((word) => /* @__PURE__ */ React.createElement("span", { key: word.term }, word.term))), /* @__PURE__ */ React.createElement("h3", null, "\u5173\u8054\u7AE0\u8282"), /* @__PURE__ */ React.createElement("div", { className: "bl-relations" }, book.relations.filter((item) => item.source === selection.value.id || item.target === selection.value.id).slice(0, 12).map((item) => {
-      const otherId = item.source === selection.value.id ? item.target : item.source;
-      const other = book.chapters.find((chapter) => chapter.id === otherId);
-      return /* @__PURE__ */ React.createElement("button", { key: item.id, onClick: () => other && onSelect({ kind: "chapter", id: otherId }) }, /* @__PURE__ */ React.createElement("i", { className: item.type }), /* @__PURE__ */ React.createElement("span", null, other?.title), /* @__PURE__ */ React.createElement("small", null, RELATION_LABELS[item.type], item.inferred ? " \xB7 \u63A8\u65AD" : ""));
-    })), /* @__PURE__ */ React.createElement("button", { className: "bl-primary", onClick: () => onSelect({ kind: "chapter", id: selection.value.id }) }, /* @__PURE__ */ React.createElement(BookOpen, { size: 16 }), "\u56DE\u5230\u539F\u6587"));
-    if (selection.kind === "concept") return /* @__PURE__ */ React.createElement("aside", { className: "bl-detail" }, /* @__PURE__ */ React.createElement("span", { className: "bl-eyebrow" }, "\u6982\u5FF5"), /* @__PURE__ */ React.createElement("h2", null, selection.value.label), /* @__PURE__ */ React.createElement("div", { className: "bl-stats" }, /* @__PURE__ */ React.createElement("strong", null, selection.value.frequency, /* @__PURE__ */ React.createElement("span", null, "\u51FA\u73B0")), /* @__PURE__ */ React.createElement("strong", null, selection.value.chapterCount, /* @__PURE__ */ React.createElement("span", null, "\u7AE0\u8282"))), /* @__PURE__ */ React.createElement("h3", null, "\u51FA\u73B0\u7D22\u5F15"), /* @__PURE__ */ React.createElement("div", { className: "bl-occurrences" }, selection.value.occurrences.slice(0, 20).map((item, index2) => /* @__PURE__ */ React.createElement("button", { key: `${item.paragraphId}-${index2}`, onClick: () => onSelect({ kind: "occurrence", id: selection.value.id, occurrence: item }) }, /* @__PURE__ */ React.createElement("span", null, book.chapters.find((chapter) => chapter.id === item.chapterId)?.title), /* @__PURE__ */ React.createElement("small", null, item.excerpt)))));
+    if (!selection) return /* @__PURE__ */ React.createElement("aside", { className: "bl-detail" }, /* @__PURE__ */ React.createElement("span", { className: "bl-eyebrow" }, profile.genre, " \xB7 ", profile.structureStrength), /* @__PURE__ */ React.createElement("h2", null, "\u672C\u4E66\u6982\u89C8"), /* @__PURE__ */ React.createElement("div", { className: "bl-stats" }, /* @__PURE__ */ React.createElement("strong", null, book.chapters.length, /* @__PURE__ */ React.createElement("span", null, "\u7AE0\u8282")), /* @__PURE__ */ React.createElement("strong", null, book.concepts.length, /* @__PURE__ */ React.createElement("span", null, "\u6982\u5FF5")), /* @__PURE__ */ React.createElement("strong", null, book.relations.length, /* @__PURE__ */ React.createElement("span", null, "\u5173\u7CFB"))), /* @__PURE__ */ React.createElement("p", { className: "bl-muted" }, profile.hint), /* @__PURE__ */ React.createElement(ConceptWall, { concepts: book.concepts, chapters: book.chapters, selectedId: null, onSelect }));
+    if (selection.kind === "chapter") {
+      const chapter = selection.value;
+      const stage = readingStage(chapter.index, book.chapters.length);
+      const conceptCount = book.concepts.filter((concept) => concept.occurrences.some((item) => item.chapterId === chapter.id)).length;
+      const related = book.relations.filter((item) => item.source === chapter.id || item.target === chapter.id).slice(0, 12);
+      return /* @__PURE__ */ React.createElement("aside", { className: "bl-detail" }, /* @__PURE__ */ React.createElement("span", { className: "bl-eyebrow" }, "\u7B2C ", chapter.index + 1, " \u7AE0"), /* @__PURE__ */ React.createElement("h2", null, chapter.title, " ", /* @__PURE__ */ React.createElement("span", { className: `bl-stage ${stage}` }, STAGE_LABELS[stage])), /* @__PURE__ */ React.createElement("p", { className: "bl-detail-lead" }, chapter.summary || "\u672C\u7AE0\u6682\u65E0\u53EF\u7528\u7684\u62BD\u53D6\u5F0F\u6458\u8981\u3002"), /* @__PURE__ */ React.createElement("div", { className: "bl-detail-meta-row" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", null, "\u7BC7\u5E45"), /* @__PURE__ */ React.createElement("strong", null, chapter.wordCount || 0, " \u5B57")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", null, "\u5173\u952E\u8BCD"), /* @__PURE__ */ React.createElement("strong", null, (chapter.keywords || []).length)), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("span", null, "\u6D89\u53CA\u6982\u5FF5"), /* @__PURE__ */ React.createElement("strong", null, conceptCount))), /* @__PURE__ */ React.createElement("section", { className: "bl-detail-section" }, /* @__PURE__ */ React.createElement("h3", null, "\u672C\u7AE0\u6B65\u9AA4"), /* @__PURE__ */ React.createElement("div", { className: "bl-step-list" }, (chapter.paragraphs || []).map((paragraph, index2) => {
+        const role = paragraphRole(paragraph.text);
+        const active = selection.paragraphId === paragraph.id;
+        return /* @__PURE__ */ React.createElement("button", { key: paragraph.id, className: `bl-step-item ${active ? "active" : ""}`, onClick: () => onSelect({ kind: "text", chapterId: chapter.id, paragraphId: paragraph.id }) }, /* @__PURE__ */ React.createElement("span", { className: "bl-step-num" }, index2 + 1), /* @__PURE__ */ React.createElement("span", { className: "bl-step-title" }, ROLE_LABELS[role]), /* @__PURE__ */ React.createElement("span", { className: "bl-step-hint" }, paragraph.text.slice(0, 28)));
+      }))), /* @__PURE__ */ React.createElement("section", { className: "bl-detail-section" }, /* @__PURE__ */ React.createElement("h3", null, "\u5173\u952E\u8BCD"), /* @__PURE__ */ React.createElement("div", { className: "bl-chips" }, (chapter.keywords || []).slice(0, 10).map((word) => /* @__PURE__ */ React.createElement("span", { key: word.term }, word.term)))), /* @__PURE__ */ React.createElement("section", { className: "bl-detail-section" }, /* @__PURE__ */ React.createElement("h3", null, "\u5173\u8054\u7AE0\u8282"), /* @__PURE__ */ React.createElement("div", { className: "bl-relations" }, related.map((item) => {
+        const otherId = item.source === chapter.id ? item.target : item.source;
+        const other = book.chapters.find((c2) => c2.id === otherId);
+        return /* @__PURE__ */ React.createElement("button", { key: item.id, onClick: () => other && onSelect({ kind: "chapter", id: otherId }) }, /* @__PURE__ */ React.createElement("i", { className: item.type }), /* @__PURE__ */ React.createElement("span", null, other?.title), /* @__PURE__ */ React.createElement("small", null, RELATION_LABELS[item.type], item.inferred ? " \xB7 \u63A8\u65AD" : ""));
+      }))), /* @__PURE__ */ React.createElement("button", { className: "bl-primary", onClick: () => onSelect({ kind: "chapter", id: chapter.id }) }, /* @__PURE__ */ React.createElement(BookOpen, { size: 16 }), "\u56DE\u5230\u539F\u6587"));
+    }
+    if (selection.kind === "concept") return /* @__PURE__ */ React.createElement("aside", { className: "bl-detail" }, /* @__PURE__ */ React.createElement("span", { className: "bl-eyebrow" }, "\u6982\u5FF5"), /* @__PURE__ */ React.createElement("h2", null, selection.value.label, isPairConcept(selection.value.label) && /* @__PURE__ */ React.createElement("span", { className: "bl-pair-badge" }, "\u8FA8\u6790")), /* @__PURE__ */ React.createElement("div", { className: "bl-stats" }, /* @__PURE__ */ React.createElement("strong", null, selection.value.frequency, /* @__PURE__ */ React.createElement("span", null, "\u51FA\u73B0")), /* @__PURE__ */ React.createElement("strong", null, selection.value.chapterCount, /* @__PURE__ */ React.createElement("span", null, "\u7AE0\u8282"))), /* @__PURE__ */ React.createElement("h3", null, "\u51FA\u73B0\u7D22\u5F15"), /* @__PURE__ */ React.createElement("div", { className: "bl-occurrences" }, selection.value.occurrences.slice(0, 20).map((item, index2) => /* @__PURE__ */ React.createElement("button", { key: `${item.paragraphId}-${index2}`, onClick: () => onSelect({ kind: "occurrence", id: selection.value.id, occurrence: item }) }, /* @__PURE__ */ React.createElement("span", null, book.chapters.find((chapter) => chapter.id === item.chapterId)?.title), /* @__PURE__ */ React.createElement("small", null, item.excerpt)))));
     const relation = selection.value;
     const source = book.chapters.find((item) => item.id === relation.source);
     const target = book.chapters.find((item) => item.id === relation.target);
@@ -25487,7 +25586,10 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
       const articles = [...event.currentTarget.querySelectorAll("article[data-chapter-id]")];
       const nearest = articles.sort((left, right) => Math.abs(left.getBoundingClientRect().top - containerTop) - Math.abs(right.getBoundingClientRect().top - containerTop))[0];
       if (nearest) onVisibleChapter(nearest.dataset.chapterId);
-    } }, shown.map((chapter) => /* @__PURE__ */ React.createElement("article", { key: chapter.id, "data-chapter-id": chapter.id }, /* @__PURE__ */ React.createElement("h2", null, chapter.title), chapter.paragraphs.map((paragraph) => /* @__PURE__ */ React.createElement(Paragraph, { key: paragraph.id, paragraph, chapter, concepts: book.concepts, annotations: book.annotations || [], focus: focusParagraph(selection) === paragraph.id, onRange: setSelectionRange, onConcept: (id) => onSelect({ kind: "concept", id }) })))))));
+    } }, shown.map((chapter) => {
+      const stage = readingStage(chapter.index, book.chapters.length);
+      return /* @__PURE__ */ React.createElement("article", { key: chapter.id, "data-chapter-id": chapter.id }, /* @__PURE__ */ React.createElement("h2", null, chapter.title, " ", /* @__PURE__ */ React.createElement("span", { className: `bl-stage ${stage}` }, STAGE_LABELS[stage])), chapter.paragraphs.map((paragraph) => /* @__PURE__ */ React.createElement(Paragraph, { key: paragraph.id, paragraph, chapter, concepts: book.concepts, annotations: book.annotations || [], focus: focusParagraph(selection) === paragraph.id, onRange: setSelectionRange, onConcept: (id) => onSelect({ kind: "concept", id }) })));
+    }))));
   }
   function Paragraph({ paragraph, chapter, concepts, annotations, focus, onRange, onConcept }) {
     const ref = useRef(null);
@@ -25516,7 +25618,8 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
       else if (annotation) parts.push(/* @__PURE__ */ React.createElement("mark", { ...annotationProps, key: `${start}-${end}` }, text));
       else parts.push(text);
     }
-    return /* @__PURE__ */ React.createElement("p", { ref, id: paragraph.id, className: focus ? "focus" : "", onMouseUp: () => {
+    const role = paragraphRole(paragraph.text);
+    return /* @__PURE__ */ React.createElement("p", { ref, id: paragraph.id, className: `${focus ? "focus" : ""} role-${role}`, onMouseUp: () => {
       const selection = window.getSelection();
       if (!selection || selection.isCollapsed || !ref.current?.contains(selection.anchorNode) || !ref.current.contains(selection.focusNode)) return;
       const range = selection.getRangeAt(0);
@@ -25526,7 +25629,7 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
       const start = before.toString().length;
       const length = range.toString().length;
       if (length > 0) onRange({ chapterId: chapter.id, paragraphId: paragraph.id, start, end: start + length });
-    } }, parts, paragraphAnnotations.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "bl-annotation-count" }, paragraphAnnotations.length));
+    } }, /* @__PURE__ */ React.createElement("span", { className: `bl-role-tag ${role}` }, ROLE_LABELS[role]), parts, paragraphAnnotations.length > 0 && /* @__PURE__ */ React.createElement("span", { className: "bl-annotation-count" }, paragraphAnnotations.length));
   }
   function SearchResults({ results, onSelect }) {
     return /* @__PURE__ */ React.createElement("div", { className: "bl-search-results" }, results.length ? results.slice(0, 18).map((item) => /* @__PURE__ */ React.createElement("button", { key: `${item.kind}-${item.id}-${item.paragraphId || ""}`, onClick: () => onSelect(item) }, /* @__PURE__ */ React.createElement("span", null, item.kind === "chapter" ? "\u7AE0\u8282" : item.kind === "concept" ? "\u6982\u5FF5" : "\u539F\u6587"), /* @__PURE__ */ React.createElement("strong", null, item.label), /* @__PURE__ */ React.createElement("small", null, item.excerpt))) : /* @__PURE__ */ React.createElement("p", null, "\u6CA1\u6709\u5339\u914D\u7ED3\u679C"));
@@ -25592,7 +25695,7 @@ ${(reason.data?.choices || []).join(" / ")}`, reason.data?.detectedEncoding || "
     return { id: `concept-user-${annotation.id}`, label: annotation.text, frequency: 1, chapterCount: 1, firstChapterId: annotation.chapterId, source: "user", occurrences: [{ chapterId: annotation.chapterId, paragraphId: annotation.paragraphId, offset: annotation.start, length: annotation.end - annotation.start, excerpt: annotation.text }] };
   }
   function viewIcon(key) {
-    const icons = { chapters: Network, tree: Columns3, graph: GitFork, timeline: Waypoints, cluster: GitMerge, radial: Waypoints, concepts: GitFork, words: Cloud };
+    const icons = { chapters: Network, tree: Columns3, graph: GitFork, timeline: Waypoints, cluster: GitMerge, radial: Waypoints, loop: RefreshCw, concepts: GitFork, words: Cloud };
     const Icon2 = icons[key] || Network;
     return /* @__PURE__ */ React.createElement(Icon2, { size: 17 });
   }

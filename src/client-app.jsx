@@ -2,7 +2,7 @@ const React = require('react')
 import {
   AlignLeft, BookOpen, BookOpenText, Check, ChevronDown, ChevronRight, CircleAlert,
   Cloud, Columns3, FileDown, FileUp, Focus, GitFork, GitMerge, Highlighter, LoaderCircle,
-  Maximize2, Network, PanelBottomOpen, Pencil, Scissors, Search, Settings2, Sparkles, Trash2,
+  Maximize2, Network, PanelBottomOpen, Pencil, RefreshCw, Scissors, Search, Settings2, Sparkles, Trash2,
   Underline, Waypoints, X,
 } from 'lucide-react'
 import { forceCenter, forceCollide, forceLink, forceManyBody, forceSimulation } from 'd3-force'
@@ -31,6 +31,52 @@ const EDGE_STYLE = {
   argument: { token: '--dsw-alias-label-warning', width: 2.5, dash: [] },
 }
 
+// 段落角色启发式分类：知识点 / 例子 / 类比对比 / 其他。后端未解析段落类型，按文本信号在前端归类。
+function paragraphRole(text) {
+  const t = String(text || '')
+  if (/(例如|比如|举例|譬如|以.{1,6}为例|案例|譬如说)/.test(t)) return 'example'
+  if (/(对比|相比|相反|类比|如同|好比|犹如|不同于|而不是|对照)/.test(t)) return 'contrast'
+  if (/(？|\?|是否|如何|为什么|什么是|怎么|为何)/.test(t)) return 'other'
+  return 'concept'
+}
+const ROLE_LABELS = { concept: '知识点', example: '例子', contrast: '类比', other: '其他' }
+
+// 关系边标签：类型名 + 首条依据。
+function relationVerb(relation) {
+  const base = RELATION_LABELS[relation.type] || relation.type
+  const evidence = (relation.evidence || [])[0]
+  return evidence ? `${base}·${evidence}` : base
+}
+
+// 概念按首次出现章节分组，供概念胶囊墙使用。
+function groupConceptsByChapter(concepts, chapters) {
+  const byChapter = new Map()
+  for (const concept of concepts) {
+    const chapterId = concept.firstChapterId || (concept.occurrences && concept.occurrences[0] && concept.occurrences[0].chapterId)
+    const chapter = chapters.find((item) => item.id === chapterId)
+    const key = chapter ? chapter.title : '其他章节'
+    if (!byChapter.has(key)) byChapter.set(key, [])
+    byChapter.get(key).push(concept)
+  }
+  return [...byChapter.entries()].map(([title, items]) => ({ title, items: items.sort((a, b) => b.frequency - a.frequency) }))
+}
+
+// 成对辨析概念线索（如“类化/抽象”“正概念/负概念”）。
+function isPairConcept(label) {
+  const text = String(label || '')
+  return /(vs\.?|VS\.?|versus)/.test(text) || /^[^/]{1,6}\/[^/]{1,6}$/.test(text)
+}
+
+// 阅读阶段：读前 / 读中 / 读后，按章节在全书顺序中的位置推断。
+function readingStage(index, total) {
+  if (total <= 1) return 'mid'
+  const ratio = index / (total - 1)
+  if (ratio < 0.34) return 'before'
+  if (ratio > 0.66) return 'after'
+  return 'mid'
+}
+const STAGE_LABELS = { before: '读前', mid: '读中', after: '读后' }
+
 class BookLoomBoundary extends React.Component {
   constructor(props) { super(props); this.state = { error: null } }
   static getDerivedStateFromError(error) { return { error } }
@@ -45,11 +91,11 @@ export function BookLoomApp() {
   const [state, setState] = useState(() => window.__BOOK_LOOM_STATE__ || { books: [], jobs: [], capabilities: {} })
   const [book, setBook] = useState(() => window.__BOOK_LOOM_BOOK__ || null)
   const [preview, setPreview] = useState(null)
-  const [view, setView] = useState('chapters')
-  const [selected, setSelected] = useState(null)
+  const [view, setView] = useState(() => window.__BOOK_LOOM_BOOK__?.profile?.primaryView || 'chapters')
+  const [selected, setSelected] = useState(() => window.__BOOK_LOOM_SELECTED__ || null)
   const [filters, setFilters] = useState(new Set(['structure', 'theme', 'concept', 'argument']))
   const [query, setQuery] = useState('')
-  const [readerOpen, setReaderOpen] = useState(false)
+  const [readerOpen, setReaderOpen] = useState(() => window.__BOOK_LOOM_READER_OPEN__ === true)
   const [error, setError] = useState('')
   const [uploading, setUploading] = useState(false)
   const [pathMode, setPathMode] = useState(false)
@@ -213,6 +259,7 @@ export function BookLoomApp() {
         {activeView === 'timeline' && <TimelineView book={book} chapters={visible} selected={selected} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
         {activeView === 'cluster' && <ClusterView book={book} chapters={visible} selected={selected} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
         {activeView === 'radial' && <RadialView book={book} chapters={visible} selected={selected} path={pathResult} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
+        {activeView === 'loop' && <LoopView book={book} chapters={visible} selected={selected} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
         {activeView === 'concepts' && <ConceptGraph book={book} chapters={visible} selected={selected} currentReadingId={currentReadingId} onSelect={chooseGraphItem} />}
         {activeView === 'words' && <WordCloud book={book} selected={selected} onSelect={setSelected} />}
         <RelationLegend filters={filters} setFilters={setFilters} />
@@ -347,7 +394,7 @@ function SvgGraph({ nodes, links, selected, path, currentReadingId, onSelect }) 
   }, [selectedNode])
   return <svg className="bl-graph" viewBox="0 0 900 620" tabIndex="0" aria-label="互动图谱" onWheel={(event) => { const scale = Math.max(0.45, Math.min(2.5, transform.scale * (event.deltaY > 0 ? 0.9 : 1.1))); setTransform({ ...transform, scale }) }} onPointerDown={(event) => { if (event.target !== event.currentTarget) return; event.currentTarget.setPointerCapture(event.pointerId); pan.current = { x: event.clientX, y: event.clientY, tx: transform.x, ty: transform.y } }} onPointerMove={(event) => { if (!pan.current) return; setTransform((current) => ({ ...current, x: pan.current.tx + event.clientX - pan.current.x, y: pan.current.ty + event.clientY - pan.current.y })) }} onPointerUp={() => { pan.current = null }}>
     <g transform={`translate(${transform.x} ${transform.y}) scale(${transform.scale})`}>
-      {links.map((link) => { const sourceId = typeof link.source === 'object' ? link.source.id : link.source; const targetId = typeof link.target === 'object' ? link.target.id : link.target; const source = nodeMap.get(sourceId); const target = nodeMap.get(targetId); if (!source || !target) return null; const onFocus = focusId && (sourceId === focusId || targetId === focusId); const dimmed = (focusId && !onFocus) || (pathActive && !pathEdges.has(link.id)); return <line key={link.id} className={`bl-edge ${link.type} ${selected?.id === link.id ? 'selected' : ''} ${pathEdges.has(link.id) ? 'path' : ''} ${onFocus ? 'active' : ''} ${dimmed ? 'dimmed' : ''}`} x1={source.x} y1={source.y} x2={target.x} y2={target.y} onClick={() => onSelect(link)} /> })}
+      {links.map((link) => { const sourceId = typeof link.source === 'object' ? link.source.id : link.source; const targetId = typeof link.target === 'object' ? link.target.id : link.target; const source = nodeMap.get(sourceId); const target = nodeMap.get(targetId); if (!source || !target) return null; const onFocus = focusId && (sourceId === focusId || targetId === focusId); const dimmed = (focusId && !onFocus) || (pathActive && !pathEdges.has(link.id)); const label = RELATION_LABELS[link.type] || '关联'; const mx = (source.x + target.x) / 2; const my = (source.y + target.y) / 2; return <g key={link.id}><line className={`bl-edge ${link.type} ${selected?.id === link.id ? 'selected' : ''} ${pathEdges.has(link.id) ? 'path' : ''} ${onFocus ? 'active' : ''} ${dimmed ? 'dimmed' : ''}`} x1={source.x} y1={source.y} x2={target.x} y2={target.y} onClick={() => onSelect(link)} />{!dimmed && links.length <= 120 && <text className="bl-edge-label" x={mx} y={my} textAnchor="middle" dy="-3">{label}</text>}</g> })}
       {positions.map((node) => { const dimmed = (focusId && node.id !== focusId && !neighbors.has(node.id)) || (pathActive && !pathNodes.has(node.id)); const neighbor = focusId && node.id !== focusId && neighbors.has(node.id); return <g key={node.id} className={`bl-node group-${Math.abs(node.group || 0) % 6} ${selectedNode === node.id ? 'selected' : ''} ${currentReadingId === node.id ? 'reading' : ''} ${pathNodes.has(node.id) ? 'path' : ''} ${neighbor ? 'neighbor' : ''} ${dimmed ? 'dimmed' : ''}`} transform={`translate(${node.x} ${node.y})`} role="button" tabIndex="0" onPointerEnter={() => setHovered(node.id)} onPointerLeave={() => setHovered('')} onPointerDown={(event) => { event.stopPropagation(); event.currentTarget.setPointerCapture(event.pointerId); pan.current = { nodeId: node.id, x: event.clientX, y: event.clientY, ox: node.x, oy: node.y, moved: false } }} onPointerMove={(event) => { if (pan.current?.nodeId !== node.id) return; const rect = event.currentTarget.ownerSVGElement.getBoundingClientRect(); const dx = (event.clientX - pan.current.x) * 900 / rect.width / transform.scale; const dy = (event.clientY - pan.current.y) * 620 / rect.height / transform.scale; if (Math.abs(dx) + Math.abs(dy) > 2) pan.current.moved = true; setPositions((current) => current.map((item) => item.id === node.id ? { ...item, x: pan.current.ox + dx, y: pan.current.oy + dy } : item)) }} onPointerUp={() => { if (!pan.current?.moved) onSelect(node); pan.current = null }} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') onSelect(node) }}><circle className="bl-node-ring" r={node.size + 7} /><circle className="bl-node-main" r={node.size} /><circle className="bl-node-sheen" r={node.size} /><text y={node.size + 15}>{node.label}</text></g> })}
       {focusNode && (() => { const w = 138, h = 44; let tx = focusNode.x + 16, ty = focusNode.y - h - 10; if (tx + w > 900) tx = focusNode.x - w - 16; if (ty < 0) ty = focusNode.y + 18; const sub = `邻居 ${neighbors.size} 个${currentReadingId === focusNode.id ? ' · 当前阅读' : ''}`; return <g pointerEvents="none"><rect className="bl-tip" x={tx} y={ty} width={w} height={h} /><text className="bl-tip-t" x={tx + 10} y={ty + 18}>{focusNode.label}</text><text className="bl-tip-s" x={tx + 10} y={ty + 34}>{sub}</text></g> })()}
     </g>
@@ -471,6 +518,29 @@ function RadialView({ book, chapters, selected, path, currentReadingId, onSelect
   })}<text className="bl-radial-center" x={center} y={center - 6} textAnchor="middle">{book.title}</text><text className="bl-radial-sub" x={center} y={center + 18} textAnchor="middle">{chapters.length} 个可见章节</text></svg></div>
 }
 
+/** 流程靶图：章节沿阅读顺序成环排布，中心为全书，点节点联动右侧卡与阅读器。 */
+function LoopView({ book, chapters, selected, currentReadingId, onSelect }) {
+  const center = 310; const radius = 205; const count = Math.max(1, chapters.length)
+  const conceptCount = (chapterId) => book.concepts.filter((concept) => concept.occurrences.some((item) => item.chapterId === chapterId)).length
+  return <div className="bl-loop-wrap"><svg className="bl-loop-svg" viewBox="0 0 620 620" role="img" aria-label="流程靶图">
+    <circle className="bl-loop-track" cx={center} cy={center} r={radius} />
+    {chapters.map((chapter, index) => {
+      const angle = (Math.PI * 2 * index / count) - Math.PI / 2
+      const x = center + Math.cos(angle) * radius
+      const y = center + Math.sin(angle) * radius
+      const active = selected?.id === chapter.id
+      const reading = currentReadingId === chapter.id
+      return <g key={chapter.id} className={`bl-loop-node ${active ? 'selected' : ''} ${reading ? 'reading' : ''}`} transform={`translate(${x} ${y})`} role="button" tabIndex="0" onClick={() => onSelect({ kind: 'chapter', id: chapter.id })} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') onSelect({ kind: 'chapter', id: chapter.id }) }}>
+        <rect className="bl-loop-card" x={-66} y={-27} width={132} height={54} rx={10} />
+        <text className="bl-loop-title" y={-3} textAnchor="middle">{chapter.title.slice(0, 11)}</text>
+        <text className="bl-loop-sub" y={14} textAnchor="middle">{conceptCount(chapter.id)} 概念</text>
+      </g>
+    })}
+    <text className="bl-loop-center" x={center} y={center - 4} textAnchor="middle">{book.title.slice(0, 12)}</text>
+    <text className="bl-loop-center-sub" x={center} y={center + 18} textAnchor="middle">{chapters.length} 章 · 循环推进</text>
+  </svg></div>
+}
+
 function WordCloud({ book, selected, onSelect }) {
   const [chapterIds, setChapterIds] = useState(() => selected?.kind === 'chapter' ? [selected.id] : [])
   useEffect(() => { if (selected?.kind === 'chapter') setChapterIds((current) => current.includes(selected.id) ? current : [...current.slice(-2), selected.id]) }, [selected?.kind, selected?.id])
@@ -484,11 +554,54 @@ function RelationLegend({ filters, setFilters }) {
   return <div className="bl-legend">{Object.entries(RELATION_LABELS).map(([key, label]) => <button key={key} className={`${key} ${filters.has(key) ? 'active' : ''}`} onClick={() => setFilters((current) => { const next = new Set(current); next.has(key) ? next.delete(key) : next.add(key); return next })}><i />{label}</button>)}</div>
 }
 
+function ConceptWall({ concepts, chapters, selectedId, onSelect }) {
+  const groups = groupConceptsByChapter(concepts, chapters)
+  const [expanded, setExpanded] = useState(new Set())
+  const toggle = (title) => setExpanded((current) => { const next = new Set(current); if (next.has(title)) next.delete(title); else next.add(title); return next })
+  if (!groups.length) return null
+  return <div className="bl-concept-wall">
+    {groups.map((group) => {
+      const open = expanded.has(group.title)
+      const items = open ? group.items : group.items.slice(0, 6)
+      return <section key={group.title} className="bl-wall-group">
+        <h3>{group.title} · {group.items.length}</h3>
+        <div className="bl-wall-chips">
+          {items.map((concept) => <button key={concept.id} className={`bl-wall-chip ${selectedId === concept.id ? 'active' : ''}`} onClick={() => onSelect({ kind: 'concept', id: concept.id })}>
+            <span>{concept.label}</span>{isPairConcept(concept.label) && <span className="bl-pair-badge">辨</span>}<small>{concept.frequency}次</small>
+          </button>)}
+        </div>
+        {group.items.length > 6 && <button className="bl-wall-more" onClick={() => toggle(group.title)}>{open ? '收起' : `展开全部 ${group.items.length} 项`}</button>}
+      </section>
+    })}
+  </div>
+}
+
 function DetailPanel({ book, selection, onSelect }) {
   const profile = book.profile || DEFAULT_PROFILE
-  if (!selection) return <aside className="bl-detail"><span className="bl-eyebrow">{profile.genre} · {profile.structureStrength}</span><h2>本书概览</h2><div className="bl-stats"><strong>{book.chapters.length}<span>章节</span></strong><strong>{book.concepts.length}<span>概念</span></strong><strong>{book.relations.length}<span>关系</span></strong></div><p className="bl-muted">{profile.hint}</p><p className="bl-muted">选择一个章节、概念或关系，查看它在原文中的依据。</p></aside>
-  if (selection.kind === 'chapter') return <aside className="bl-detail"><span className="bl-eyebrow">第 {selection.value.index + 1} 章</span><h2>{selection.value.title}</h2><p>{selection.value.summary || '本章暂无可用的抽取式摘要。'}</p><h3>关键词</h3><div className="bl-chips">{selection.value.keywords.slice(0, 10).map((word) => <span key={word.term}>{word.term}</span>)}</div><h3>关联章节</h3><div className="bl-relations">{book.relations.filter((item) => item.source === selection.value.id || item.target === selection.value.id).slice(0, 12).map((item) => { const otherId = item.source === selection.value.id ? item.target : item.source; const other = book.chapters.find((chapter) => chapter.id === otherId); return <button key={item.id} onClick={() => other && onSelect({ kind: 'chapter', id: otherId })}><i className={item.type} /><span>{other?.title}</span><small>{RELATION_LABELS[item.type]}{item.inferred ? ' · 推断' : ''}</small></button> })}</div><button className="bl-primary" onClick={() => onSelect({ kind: 'chapter', id: selection.value.id })}><BookOpen size={16} />回到原文</button></aside>
-  if (selection.kind === 'concept') return <aside className="bl-detail"><span className="bl-eyebrow">概念</span><h2>{selection.value.label}</h2><div className="bl-stats"><strong>{selection.value.frequency}<span>出现</span></strong><strong>{selection.value.chapterCount}<span>章节</span></strong></div><h3>出现索引</h3><div className="bl-occurrences">{selection.value.occurrences.slice(0, 20).map((item, index) => <button key={`${item.paragraphId}-${index}`} onClick={() => onSelect({ kind: 'occurrence', id: selection.value.id, occurrence: item })}><span>{book.chapters.find((chapter) => chapter.id === item.chapterId)?.title}</span><small>{item.excerpt}</small></button>)}</div></aside>
+  if (!selection) return <aside className="bl-detail"><span className="bl-eyebrow">{profile.genre} · {profile.structureStrength}</span><h2>本书概览</h2><div className="bl-stats"><strong>{book.chapters.length}<span>章节</span></strong><strong>{book.concepts.length}<span>概念</span></strong><strong>{book.relations.length}<span>关系</span></strong></div><p className="bl-muted">{profile.hint}</p><ConceptWall concepts={book.concepts} chapters={book.chapters} selectedId={null} onSelect={onSelect} /></aside>
+  if (selection.kind === 'chapter') {
+    const chapter = selection.value
+    const stage = readingStage(chapter.index, book.chapters.length)
+    const conceptCount = book.concepts.filter((concept) => concept.occurrences.some((item) => item.chapterId === chapter.id)).length
+    const related = book.relations.filter((item) => item.source === chapter.id || item.target === chapter.id).slice(0, 12)
+    return <aside className="bl-detail">
+      <span className="bl-eyebrow">第 {chapter.index + 1} 章</span>
+      <h2>{chapter.title} <span className={`bl-stage ${stage}`}>{STAGE_LABELS[stage]}</span></h2>
+      <p className="bl-detail-lead">{chapter.summary || '本章暂无可用的抽取式摘要。'}</p>
+      <div className="bl-detail-meta-row">
+        <div><span>篇幅</span><strong>{chapter.wordCount || 0} 字</strong></div>
+        <div><span>关键词</span><strong>{(chapter.keywords || []).length}</strong></div>
+        <div><span>涉及概念</span><strong>{conceptCount}</strong></div>
+      </div>
+      <section className="bl-detail-section"><h3>本章步骤</h3><div className="bl-step-list">
+        {(chapter.paragraphs || []).map((paragraph, index) => { const role = paragraphRole(paragraph.text); const active = selection.paragraphId === paragraph.id; return <button key={paragraph.id} className={`bl-step-item ${active ? 'active' : ''}`} onClick={() => onSelect({ kind: 'text', chapterId: chapter.id, paragraphId: paragraph.id })}><span className="bl-step-num">{index + 1}</span><span className="bl-step-title">{ROLE_LABELS[role]}</span><span className="bl-step-hint">{paragraph.text.slice(0, 28)}</span></button> })}
+      </div></section>
+      <section className="bl-detail-section"><h3>关键词</h3><div className="bl-chips">{(chapter.keywords || []).slice(0, 10).map((word) => <span key={word.term}>{word.term}</span>)}</div></section>
+      <section className="bl-detail-section"><h3>关联章节</h3><div className="bl-relations">{related.map((item) => { const otherId = item.source === chapter.id ? item.target : item.source; const other = book.chapters.find((c) => c.id === otherId); return <button key={item.id} onClick={() => other && onSelect({ kind: 'chapter', id: otherId })}><i className={item.type} /><span>{other?.title}</span><small>{RELATION_LABELS[item.type]}{item.inferred ? ' · 推断' : ''}</small></button> })}</div></section>
+      <button className="bl-primary" onClick={() => onSelect({ kind: 'chapter', id: chapter.id })}><BookOpen size={16} />回到原文</button>
+    </aside>
+  }
+  if (selection.kind === 'concept') return <aside className="bl-detail"><span className="bl-eyebrow">概念</span><h2>{selection.value.label}{isPairConcept(selection.value.label) && <span className="bl-pair-badge">辨析</span>}</h2><div className="bl-stats"><strong>{selection.value.frequency}<span>出现</span></strong><strong>{selection.value.chapterCount}<span>章节</span></strong></div><h3>出现索引</h3><div className="bl-occurrences">{selection.value.occurrences.slice(0, 20).map((item, index) => <button key={`${item.paragraphId}-${index}`} onClick={() => onSelect({ kind: 'occurrence', id: selection.value.id, occurrence: item })}><span>{book.chapters.find((chapter) => chapter.id === item.chapterId)?.title}</span><small>{item.excerpt}</small></button>)}</div></aside>
   const relation = selection.value
   const source = book.chapters.find((item) => item.id === relation.source); const target = book.chapters.find((item) => item.id === relation.target)
   return <aside className="bl-detail"><span className="bl-eyebrow">{RELATION_LABELS[relation.type]}{relation.inferred ? ' · 推断关系' : ''}</span><h2>{source?.title} → {target?.title}</h2><h3>关系依据</h3><div className="bl-chips">{relation.evidence.map((item) => <span key={item}>{item}</span>)}</div><p className="bl-muted">强度 {Math.round(relation.weight * 100)}%</p><button className="bl-primary" onClick={() => onSelect({ kind: 'comparison', id: relation.id })}><Columns3 size={16} />并排对比原文</button></aside>
@@ -511,7 +624,7 @@ function Reader({ book, selection, open, onOpen, onBook, onSelect, onVisibleChap
   }
   return <section className={`bl-reader ${open ? 'open' : ''}`}>
     <button className="bl-reader-handle" onClick={() => onOpen(!open)}><PanelBottomOpen size={17} /><span>{shown[0]?.title || '原文阅读器'}</span><small>{open ? '收起' : '展开'}</small></button>
-    {open && <><div className="bl-reader-tools"><strong>原文阅读器</strong>{selectionRange && <div className="bl-selection-tools"><button onClick={() => annotate('highlight')} title="高亮"><Highlighter size={16} /></button><button onClick={() => annotate('underline')} title="划线"><Underline size={16} /></button><button onClick={() => annotate('comment')} title="批注"><AlignLeft size={16} /></button><button onClick={() => annotate('concept')} title="标记为概念"><Sparkles size={16} /></button></div>}<button onClick={() => onOpen(false)} title="关闭"><X size={16} /></button></div><div className={`bl-reader-content ${shown.length > 1 ? 'compare' : ''}`} onScroll={(event) => { const containerTop = event.currentTarget.getBoundingClientRect().top; const articles = [...event.currentTarget.querySelectorAll('article[data-chapter-id]')]; const nearest = articles.sort((left, right) => Math.abs(left.getBoundingClientRect().top - containerTop) - Math.abs(right.getBoundingClientRect().top - containerTop))[0]; if (nearest) onVisibleChapter(nearest.dataset.chapterId) }}>{shown.map((chapter) => <article key={chapter.id} data-chapter-id={chapter.id}><h2>{chapter.title}</h2>{chapter.paragraphs.map((paragraph) => <Paragraph key={paragraph.id} paragraph={paragraph} chapter={chapter} concepts={book.concepts} annotations={book.annotations || []} focus={focusParagraph(selection) === paragraph.id} onRange={setSelectionRange} onConcept={(id) => onSelect({ kind: 'concept', id })} />)}</article>)}</div></>}
+    {open && <><div className="bl-reader-tools"><strong>原文阅读器</strong>{selectionRange && <div className="bl-selection-tools"><button onClick={() => annotate('highlight')} title="高亮"><Highlighter size={16} /></button><button onClick={() => annotate('underline')} title="划线"><Underline size={16} /></button><button onClick={() => annotate('comment')} title="批注"><AlignLeft size={16} /></button><button onClick={() => annotate('concept')} title="标记为概念"><Sparkles size={16} /></button></div>}<button onClick={() => onOpen(false)} title="关闭"><X size={16} /></button></div><div className={`bl-reader-content ${shown.length > 1 ? 'compare' : ''}`} onScroll={(event) => { const containerTop = event.currentTarget.getBoundingClientRect().top; const articles = [...event.currentTarget.querySelectorAll('article[data-chapter-id]')]; const nearest = articles.sort((left, right) => Math.abs(left.getBoundingClientRect().top - containerTop) - Math.abs(right.getBoundingClientRect().top - containerTop))[0]; if (nearest) onVisibleChapter(nearest.dataset.chapterId) }}>{shown.map((chapter) => { const stage = readingStage(chapter.index, book.chapters.length); return <article key={chapter.id} data-chapter-id={chapter.id}><h2>{chapter.title} <span className={`bl-stage ${stage}`}>{STAGE_LABELS[stage]}</span></h2>{chapter.paragraphs.map((paragraph) => <Paragraph key={paragraph.id} paragraph={paragraph} chapter={chapter} concepts={book.concepts} annotations={book.annotations || []} focus={focusParagraph(selection) === paragraph.id} onRange={setSelectionRange} onConcept={(id) => onSelect({ kind: 'concept', id })} />)}</article> })}</div></>}
   </section>
 }
 
@@ -534,11 +647,12 @@ function Paragraph({ paragraph, chapter, concepts, annotations, focus, onRange, 
     else if (annotation) parts.push(<mark {...annotationProps} key={`${start}-${end}`}>{text}</mark>)
     else parts.push(text)
   }
-  return <p ref={ref} id={paragraph.id} className={focus ? 'focus' : ''} onMouseUp={() => {
+  const role = paragraphRole(paragraph.text)
+  return <p ref={ref} id={paragraph.id} className={`${focus ? 'focus' : ''} role-${role}`} onMouseUp={() => {
     const selection = window.getSelection(); if (!selection || selection.isCollapsed || !ref.current?.contains(selection.anchorNode) || !ref.current.contains(selection.focusNode)) return
     const range = selection.getRangeAt(0); const before = document.createRange(); before.selectNodeContents(ref.current); before.setEnd(range.startContainer, range.startOffset); const start = before.toString().length; const length = range.toString().length
     if (length > 0) onRange({ chapterId: chapter.id, paragraphId: paragraph.id, start, end: start + length })
-  }}>{parts}{paragraphAnnotations.length > 0 && <span className="bl-annotation-count">{paragraphAnnotations.length}</span>}</p>
+  }}><span className={`bl-role-tag ${role}`}>{ROLE_LABELS[role]}</span>{parts}{paragraphAnnotations.length > 0 && <span className="bl-annotation-count">{paragraphAnnotations.length}</span>}</p>
 }
 
 function SearchResults({ results, onSelect }) {
@@ -600,7 +714,7 @@ function connectedNodeIds(links, nodeId) {
 function confidenceLabel(value) { return value === 'high' || value === 'user-confirmed' ? '高置信' : value === 'medium' ? '中置信' : '待校正' }
 function userConceptFromAnnotation(annotation) { return { id: `concept-user-${annotation.id}`, label: annotation.text, frequency: 1, chapterCount: 1, firstChapterId: annotation.chapterId, source: 'user', occurrences: [{ chapterId: annotation.chapterId, paragraphId: annotation.paragraphId, offset: annotation.start, length: annotation.end - annotation.start, excerpt: annotation.text }] } }
 function viewIcon(key) {
-  const icons = { chapters: Network, tree: Columns3, graph: GitFork, timeline: Waypoints, cluster: GitMerge, radial: Waypoints, concepts: GitFork, words: Cloud }
+  const icons = { chapters: Network, tree: Columns3, graph: GitFork, timeline: Waypoints, cluster: GitMerge, radial: Waypoints, loop: RefreshCw, concepts: GitFork, words: Cloud }
   const Icon = icons[key] || Network
   return <Icon size={17} />
 }
