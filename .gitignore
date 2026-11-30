@@ -164,3 +164,11 @@ tmp/
 
 # Archived earlier manifest-panel prototype; not packaged or tracked
 legacy-shell/
+
+# Local debug backups, tutorial media, and cleanup notes; not part of the plugin
+*.reg
+*.mp4
+音频残留绑定清理记录.md
+
+# Temporary design screenshots
+design/tmp-*.png

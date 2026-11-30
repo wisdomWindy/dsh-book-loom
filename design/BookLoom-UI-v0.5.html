@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BookLoom 书脉 · UI 设计稿 v0.5（科技 HUD）</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@600;700&display=swap">
+<style>
+/* ============ 设计变量 · 蓝紫 + 霓虹点缀 ============ */
+:root{
+  --bg:#07060F;
+  --bg-2:#0D0B1C;
+  --panel:rgba(19,16,38,.72);
+  --panel-2:rgba(32,27,61,.66);
+  --line:#2E2757;
+  --line-2:#463C78;
+  --text:#F0EDFB;
+  --text-2:#A9A1CC;
+  --text-3:#6E6794;
+  --accent:#8F7BF6;
+  --accent-2:#6E8FE6;
+  --cyan:#5FD3E6;
+  --n-blue:#6E8FE6;
+  --n-violet:#9B7BE8;
+  --n-lavender:#B79FEF;
+  --n-mist:#8C86B8;
+  --edge-struct:#3B3560;
+  --edge-theme:#585186;
+  --edge-concept:#7C8FE6;
+  --edge-argue:#B08CF0;
+  --mono:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;
+  --radius:10px;
+  --shadow:0 12px 40px rgba(3,2,12,.6);
+  --grad-brand:linear-gradient(135deg,#7C6CF0,#9A86FF);
+  --grad-progress:linear-gradient(90deg,#6E8FE6,#9B7BE8);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:#04030A;
+  color:var(--text);
+  font-family:"Noto Sans SC",-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13px;
+  -webkit-font-smoothing:antialiased;
+  padding:24px;
+  position:relative;
+  overflow:hidden;
+}
+/* 扫描线纹理 */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);
+}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer}
+::selection{background:rgba(143,123,246,.3)}
+
+/* ============ 工作台骨架 ============ */
+.workspace{
+  display:grid;
+  grid-template-columns:236px 1fr 308px;
+  grid-template-rows:58px 1fr 198px;
+  gap:10px;
+  height:calc(100vh - 48px);
+  min-height:640px;
+  max-width:1560px;
+  margin:0 auto;
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:var(--shadow), inset 0 0 60px rgba(110,143,230,.04);
+}
+.topbar{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--line);background:var(--bg-2)}
+.sidebar{border-right:1px solid var(--line);background:var(--panel);overflow-y:auto}
+.canvas{position:relative;background:var(--bg);overflow:hidden}
+.right{border-left:1px solid var(--line);background:var(--panel);overflow-y:auto}
+.reader{grid-column:1/-1;border-top:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column}
+
+/* ============ HUD 通用面板：切角 + 角标 ============ */
+.hud{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);backdrop-filter:blur(8px)}
+.hud::before{content:"";position:absolute;top:-1px;left:-1px;width:15px;height:15px;border-top:1.5px solid var(--accent-2);border-left:1.5px solid var(--accent-2);border-top-left-radius:9px;pointer-events:none}
+.hud::after{content:"";position:absolute;bottom:-1px;right:-1px;width:15px;height:15px;border-bottom:1.5px solid var(--accent);border-right:1.5px solid var(--accent);border-bottom-right-radius:9px;pointer-events:none}
+.hud-tag{position:absolute;top:7px;right:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:1px;color:var(--text-3)}
+
+/* ============ 顶部工具条 ============ */
+.brand{display:flex;align-items:center;gap:11px;min-width:236px}
+.cover{
+  width:32px;height:32px;flex:none;
+  background:linear-gradient(160deg,#3B3570,#6E8FE6 55%,#9B7BE8);
+  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
+  box-shadow:0 0 14px rgba(124,108,240,.45);
+  display:grid;place-items:center;
+}
+.cover::before{content:"";width:12px;height:12px;border:1.5px solid rgba(255,255,255,.7);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.brand-title{font-family:"Noto Serif SC",serif;font-weight:700;font-size:15px;letter-spacing:.5px}
+.brand-sub{font-family:var(--mono);font-size:10px;color:var(--text-3);margin-top:2px;letter-spacing:.5px}
+.tabs{display:flex;gap:2px;background:#0A0817;border:1px solid var(--line);border-radius:9px;padding:3px}
+.tab{padding:6px 13px;border-radius:7px;font-size:12.5px;color:var(--text-2);transition:all .2s;display:flex;align-items:center;gap:6px}
+.tab .idx{font-family:var(--mono);font-size:9.5px;color:var(--text-3)}
+.tab:hover{color:var(--text)}
+.tab.active{background:linear-gradient(135deg,rgba(143,123,246,.22),rgba(110,143,230,.12));color:#fff;box-shadow:inset 0 -2px 0 var(--accent), inset 0 0 0 1px var(--line-2)}
+.tab.active .idx{color:var(--cyan)}
+.top-spacer{flex:1}
+.sys{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;color:var(--text-3)}
+.sys .led{width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:blink 2.4s infinite}
+@keyframes blink{50%{opacity:.3}}
+.search{display:flex;align-items:center;gap:8px;background:#0A0817;border:1px solid var(--line);border-radius:9px;padding:7px 12px;width:224px;color:var(--text-3)}
+.search input{background:none;border:none;outline:none;color:var(--text);font-family:inherit;font-size:12.5px;width:100%}
+.search input::placeholder{color:var(--text-3)}
+.icon-btn{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--text-2);border:1px solid transparent}
+.icon-btn:hover{background:var(--panel-2);color:var(--text);border-color:var(--line)}
+
+/* 进度门控开关 */
+.gate{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2)}
+.switch{width:36px;height:19px;border-radius:20px;background:var(--line-2);position:relative;transition:background .2s}
+.switch::after{content:"";position:absolute;top:2.5px;left:3px;width:14px;height:14px;border-radius:50%;background:#8A84AC;transition:all .2s}
+.switch.on{background:rgba(143,123,246,.35)}
+.switch.on::after{left:19px;background:var(--accent);box-shadow:0 0 8px rgba(143,123,246,.7)}
+
+/* ============ 左侧章节树 ============ */
+.side-head{padding:14px 16px 8px;font-family:var(--mono);font-size:10.5px;letter-spacing:1.5px;color:var(--text-3);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.side-head em{font-style:normal;color:var(--cyan)}
+.tree{padding:0 10px 16px}
+.part{margin-top:10px}
+.part-label{display:flex;align-items:center;gap:7px;padding:6px 8px;font-size:11.5px;color:var(--text-3)}
+.part-label .pid{font-family:var(--mono);font-size:10px;color:var(--text-3)}
+.dot{width:7px;height:7px;border-radius:50%}
+.node{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;color:var(--text-2);cursor:pointer;position:relative}
+.node:hover{background:var(--panel-2)}
+.node.active{background:var(--panel-2);color:var(--text)}
+.node.active::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:2.5px;border-radius:2px;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.node .ch-no{font-family:var(--mono);font-size:10.5px;color:var(--text-3);width:24px}
+.node .ch-name{flex:1}
+.node .st{font-size:10px;padding:1px 7px;border-radius:5px;font-family:var(--mono)}
+.st.read{color:var(--n-blue);background:rgba(110,143,230,.13)}
+.st.now{color:var(--accent);background:rgba(143,123,246,.15)}
+.st.ghost{color:var(--text-3);background:rgba(113,106,147,.12)}
+.node.ghost{opacity:.42}
+.sub{padding-left:26px}
+.sub .node{font-size:12px;padding:5px 8px}
+
+/* ============ 中央画布：网格 + 中心辉光 ============ */
+.canvas{
+  background:
+    radial-gradient(ellipse 62% 52% at 50% 45%, rgba(143,123,246,.11), transparent 70%),
+    linear-gradient(rgba(143,123,246,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(143,123,246,.05) 1px,transparent 1px),
+    var(--bg);
+  background-size:auto,32px 32px,32px 32px,auto;
+}
+.view{position:absolute;inset:0;display:none}
+.view.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.view svg{width:100%;height:100%;display:block}
+
+/* 画布浮动件 */
+.float-cloud{position:absolute;top:16px;left:16px;padding:13px 15px;max-width:234px}
+.float-cloud h5{font-family:var(--mono);font-size:10.5px;color:var(--text-3);font-weight:500;margin-bottom:9px;letter-spacing:.5px;display:flex;align-items:center;gap:6px}
+.float-cloud h5::before{content:"";width:5px;height:5px;background:var(--cyan);border-radius:50%;box-shadow:0 0 6px var(--cyan)}
+.cloud-words{display:flex;flex-wrap:wrap;gap:6px 10px}
+.cloud-words span{color:var(--text-2)}
+.legend{position:absolute;left:16px;bottom:16px;padding:12px 15px;display:grid;gap:8px}
+.legend-item{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--text-2)}
+.legend-line{width:30px;height:0;display:block}
+.hint{position:absolute;top:16px;right:16px;max-width:280px;font-size:11.5px;color:var(--text-3);line-height:1.7;background:rgba(13,11,28,.72);border:1px dashed var(--line-2);border-radius:9px;padding:10px 12px}
+.view-tools{position:absolute;right:16px;top:66px;display:flex;flex-direction:column;gap:6px}
+.tool-btn{width:32px;height:32px;border-radius:8px;background:rgba(13,11,28,.82);border:1px solid var(--line);color:var(--text-2);display:grid;place-items:center}
+.tool-btn:hover{color:var(--text);border-color:var(--line-2)}
+
+/* 力导向节点：雷达环 + 发光 */
+.g-node{transform-box:fill-box;transform-origin:center}
+.g-node .ring{fill:none;stroke:var(--line-2);stroke-width:1;stroke-dasharray:3 4}
+.g-node circle.main{transition:all .2s}
+.g-node .label{font-size:11.5px;fill:var(--text-2);text-anchor:middle}
+.g-node .num{font-size:11px;fill:#16112B;text-anchor:middle;font-weight:700;font-family:var(--mono)}
+.g-node.sel circle.main{stroke:#D9CCFF;stroke-width:1.5;filter:drop-shadow(0 0 12px rgba(143,123,246,.75))}
+.g-node.sel .ring{stroke:var(--accent);animation:spin 12s linear infinite}
+.g-node.sel .label{fill:var(--text)}
+.g-node.ghost circle.main{opacity:.28}
+.g-node.ghost .label{opacity:.35}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* 流动边 */
+.flow{stroke-dasharray:6 5;animation:dashFlow 1.6s linear infinite}
+@keyframes dashFlow{to{stroke-dashoffset:-11}}
+
+/* ============ 右侧面板 ============ */
+.right{padding:16px}
+.panel{display:none}
+.panel.active{display:block;animation:fadeIn .3s ease}
+.panel-head{font-family:var(--mono);font-size:10.5px;letter-spacing:1.5px;color:var(--text-3);text-transform:uppercase;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center}
+.panel-head em{font-style:normal;color:var(--cyan)}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{position:relative;overflow:hidden;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:13px}
+.stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--grad-brand)}
+.stat b{font-family:var(--mono);font-size:21px;font-weight:700;display:block}
+.stat span{font-size:11px;color:var(--text-3)}
+.progress-wrap{margin-top:14px;background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:14px}
+.progress-wrap .row{display:flex;justify-content:space-between;font-size:12px;color:var(--text-2);margin-bottom:8px}
+.bar{height:7px;border-radius:6px;background:#120E24;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--grad-progress);box-shadow:0 0 10px rgba(143,123,246,.5)}
+
+/* 章节卡 */
+.ch-tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;color:var(--accent);background:rgba(143,123,246,.13);padding:3px 9px;border-radius:5px;margin-bottom:10px;letter-spacing:.5px}
+.ch-title{font-family:"Noto Serif SC",serif;font-size:19px;font-weight:700;line-height:1.4}
+.ch-meta{display:flex;gap:14px;margin:12px 0;padding:11px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:11.5px;color:var(--text-2)}
+.ch-meta b{color:var(--text);font-weight:500}
+.section-label{font-family:var(--mono);font-size:10.5px;color:var(--text-3);letter-spacing:1px;margin:16px 0 9px}
+.kw{display:flex;flex-wrap:wrap;gap:7px}
+.kw span{font-size:12px;padding:5px 10px;border-radius:6px;background:var(--panel-2);border:1px solid var(--line-2);color:var(--text-2)}
+.mini-cloud{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:baseline}
+.mini-cloud span{color:var(--text-2)}
+.rel-list{display:grid;gap:9px}
+.rel{display:flex;gap:10px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2);cursor:pointer;transition:border-color .2s, box-shadow .2s}
+.rel:hover{border-color:var(--line-2);box-shadow:0 0 14px rgba(110,143,230,.12)}
+.rel .r-ic{color:var(--n-violet);font-size:13px}
+.rel .r-main{flex:1}
+.rel .r-t{font-size:12.5px;color:var(--text)}
+.rel .r-d{font-size:11px;color:var(--text-3);margin-top:2px}
+.rel .r-type{font-family:var(--mono);font-size:10px;color:var(--n-blue)}
+.card-actions{display:flex;gap:9px;margin-top:18px}
+.btn{flex:1;padding:10px 12px;border-radius:8px;font-size:12.5px;border:1px solid var(--line-2);color:var(--text-2);text-align:center}
+.btn.primary{background:var(--grad-brand);border-color:transparent;color:#17112B;font-weight:600;box-shadow:0 4px 16px rgba(124,108,240,.3)}
+.btn:hover{filter:brightness(1.1)}
+
+/* 概念卡 */
+.concept-name{font-family:"Noto Serif SC",serif;font-size:18px;font-weight:700}
+.concept-en{font-family:var(--mono);font-size:11px;color:var(--text-3);margin-top:3px}
+.idx-list{display:grid;gap:2px;margin-top:6px}
+.idx{display:flex;align-items:center;gap:9px;padding:8px 6px;border-radius:7px;font-size:12px;color:var(--text-2);cursor:pointer}
+.idx:hover{background:var(--panel-2);color:var(--text)}
+.idx .arr{margin-left:auto;color:var(--text-3)}
+.idx .cnt{font-family:var(--mono);font-size:10px;color:var(--text-3)}
+
+/* 关系详情 */
+.rel-end{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:9px;background:var(--panel-2)}
+.rel-end .dot{flex:none}
+.rel-end .t{font-size:12.5px}
+.rel-end .s{font-size:11px;color:var(--text-3)}
+.rel-mid{text-align:center;color:var(--text-3);font-family:var(--mono);font-size:10.5px;padding:6px 0}
+
+/* ============ 底部阅读器 ============ */
+.reader-head{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:12px;color:var(--text-2)}
+.reader-head .now{color:var(--text)}
+.reader-head .prog{font-family:var(--mono);color:var(--text-3)}
+.reader-head .spacer{flex:1}
+.reader-body{flex:1;display:flex;gap:18px;padding:14px 22px;overflow-y:auto;position:relative}
+.reader-text{flex:1;max-width:640px;display:grid;gap:14px;line-height:1.9}
+.reader-text p{color:#C7C2E0;font-size:13px}
+.anchor{color:var(--n-blue);border-bottom:1px dashed var(--n-blue);cursor:pointer;padding:0 1px}
+.anchor:hover{background:rgba(110,143,230,.12)}
+.sel{background:rgba(143,123,246,.16);border-bottom:1px solid var(--accent);padding:0 2px}
+.margin-notes{width:210px;border-left:1px solid var(--line);padding-left:16px;display:grid;gap:12px;align-content:start}
+.note{background:var(--panel-2);border:1px solid var(--line);border-left:2px solid var(--n-violet);border-radius:9px;padding:11px;font-size:11.5px;color:var(--text-2);line-height:1.7}
+.note .n-tag{font-family:var(--mono);font-size:10px;color:var(--n-violet);margin-bottom:5px;letter-spacing:.5px}
+.sel-block{position:relative;padding-top:30px}
+.float-toolbar{position:absolute;top:0;left:0;display:flex;gap:2px;background:#221C40;border:1px solid var(--line-2);border-radius:8px;padding:4px;box-shadow:var(--shadow)}
+.float-toolbar button{padding:6px 10px;font-size:11.5px;color:var(--text-2);border-radius:6px}
+.float-toolbar button:hover{background:var(--panel-2);color:var(--text)}
+
+/* ============ 导入视图 ============ */
+.import-wrap{position:absolute;inset:0;display:grid;grid-template-columns:340px 1fr;gap:16px;padding:20px;overflow-y:auto}
+.format-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:start}
+.fmt{border:1px solid var(--line);border-radius:11px;padding:15px;background:var(--panel-2);position:relative;overflow:hidden}
+.fmt .f-no{position:absolute;top:10px;right:12px;font-family:var(--mono);font-size:11px;color:var(--line-2)}
+.fmt .f-name{font-weight:600;font-size:13.5px;margin:8px 0 4px}
+.fmt .f-level{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:5px}
+.lv-best{color:var(--n-blue);background:rgba(110,143,230,.13)}
+.lv-good{color:var(--n-violet);background:rgba(155,123,232,.13)}
+.lv-base{color:var(--text-2);background:rgba(170,162,201,.12)}
+.lv-cond{color:var(--n-lavender);background:rgba(183,159,239,.13)}
+.fmt .f-desc{font-size:11px;color:var(--text-3);line-height:1.6;margin-top:7px}
+.detect{margin-top:14px;border:1px dashed var(--line-2);border-radius:11px;padding:13px;font-size:11.5px;color:var(--text-2);line-height:1.7}
+.tree-preview{border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:16px}
+.tp-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.tp-head h4{font-size:13.5px}
+.tp-head span{font-family:var(--mono);font-size:11px;color:var(--text-3)}
+.tp-row{display:flex;align-items:center;gap:10px;padding:10px 8px;border-bottom:1px solid var(--line)}
+.tp-row:last-child{border-bottom:none}
+.tp-row .tp-no{font-family:var(--mono);font-size:11px;color:var(--text-3);width:24px}
+.tp-row .tp-name{flex:1;font-size:12.5px}
+.tp-row .tp-pg{font-family:var(--mono);font-size:11px;color:var(--text-3)}
+.conf{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:5px}
+.conf-h{color:var(--n-blue);background:rgba(110,143,230,.12)}
+.conf-m{color:var(--n-lavender);background:rgba(183,159,239,.12)}
+.tp-ops{display:flex;gap:5px}
+.tp-ops button{font-size:10.5px;color:var(--text-3);border:1px solid var(--line-2);border-radius:5px;padding:3px 8px}
+.tp-ops button:hover{color:var(--text)}
+.parse-progress{margin-top:16px;display:grid;gap:10px}
+.pp-row{display:flex;align-items:center;gap:11px;font-size:12px;color:var(--text-2)}
+.pp-row .pp-bar{flex:1;height:6px;background:#120E24;border-radius:6px;overflow:hidden}
+.pp-row .pp-bar i{display:block;height:100%;border-radius:6px}
+.pp-state{font-family:var(--mono);font-size:11px;color:var(--text-3);width:78px;text-align:right}
+
+/* 词云视图 */
+.cloud-stage{position:absolute;inset:0;display:grid;grid-template-columns:1.2fr 1fr;gap:16px;padding:20px;overflow-y:auto}
+.cloud-panel{border:1px solid var(--line);border-radius:11px;background:rgba(19,16,38,.7);padding:18px}
+.cloud-panel h4{font-size:13px;margin-bottom:14px;color:var(--text-2)}
+.big-cloud{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:center;padding-top:20px}
+.big-cloud span{text-shadow:0 0 12px rgba(143,123,246,.35)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cmp-col{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:13px}
+.cmp-col h5{font-size:11.5px;color:var(--text-3);margin-bottom:10px}
+.cmp-col .mini-cloud{gap:5px 9px}
+.share{color:var(--accent)!important;border-bottom:1px dashed var(--accent)}
+
+/* 径向图标签 */
+.radial-label{font-size:11px;fill:var(--text-2);text-anchor:middle}
+
+/* 滚动条 */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--line-2);border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+</style>
+</head>
+<body>
+
+<div class="workspace">
+
+  <!-- ============ 顶部工具条 ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="cover"></div>
+      <div>
+        <div class="brand-title">《实践感》</div>
+        <div class="brand-sub">BOOKLOOM · STRUCT MAP v0.5</div>
+      </div>
+    </div>
+    <nav class="tabs" id="viewTabs">
+      <button class="tab active" data-view="map"><span class="idx">01</span>章节图</button>
+      <button class="tab" data-view="radial"><span class="idx">02</span>脉络</button>
+      <button class="tab" data-view="concept"><span class="idx">03</span>概念</button>
+      <button class="tab" data-view="cloud"><span class="idx">04</span>词云</button>
+      <button class="tab" data-view="import"><span class="idx">05</span>导入</button>
+    </nav>
+    <div class="top-spacer"></div>
+    <div class="sys"><span class="led"></span>SYS.READY · DOC 08/24</div>
+    <label class="gate">
+      <span>只看当前进度</span>
+      <span class="switch on" id="gateSwitch"></span>
+    </label>
+    <div class="search">
+      <span>⌕</span>
+      <input placeholder="搜索章节 / 概念 / 原文片段">
+    </div>
+    <button class="icon-btn" title="设置">⚙</button>
+  </header>
+
+  <!-- ============ 左侧章节树 ============ -->
+  <aside class="sidebar">
+    <div class="side-head">章节树 <em>TREE</em></div>
+    <div class="tree">
+      <div class="part">
+        <div class="part-label"><span class="pid">P1</span><span class="dot" style="background:var(--n-blue)"></span>理论的误读</div>
+        <div class="node"><span class="ch-no">01</span><span class="ch-name">惯习</span><span class="st read">已读</span></div>
+        <div class="node"><span class="ch-no">02</span><span class="ch-name">场域</span><span class="st read">已读</span></div>
+      </div>
+      <div class="part">
+        <div class="part-label"><span class="pid">P2</span><span class="dot" style="background:var(--n-violet)"></span>实践逻辑</div>
+        <div class="node"><span class="ch-no">03</span><span class="ch-name">资本</span><span class="st read">已读</span></div>
+        <div class="node active"><span class="ch-no">04</span><span class="ch-name">实践感</span><span class="st now">当前</span></div>
+        <div class="sub">
+          <div class="node"><span class="ch-no">4.1</span><span class="ch-name">身体与实践</span></div>
+          <div class="node"><span class="ch-no">4.2</span><span class="ch-name">时间策略</span></div>
+        </div>
+        <div class="node ghost"><span class="ch-no">05</span><span class="ch-name">策略</span><span class="st ghost">未读</span></div>
+      </div>
+      <div class="part">
+        <div class="part-label"><span class="pid">P3</span><span class="dot" style="background:var(--n-lavender)"></span>理论反思</div>
+        <div class="node ghost"><span class="ch-no">06</span><span class="ch-name">反思社会学</span><span class="st ghost">未读</span></div>
+        <div class="node ghost"><span class="ch-no">07</span><span class="ch-name">象征资本</span><span class="st ghost">未读</span></div>
+        <div class="node ghost"><span class="ch-no">08</span><span class="ch-name">符号暴力</span><span class="st ghost">未读</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ 中央画布 ============ -->
+  <main class="canvas">
+
+    <!-- ===== 视图：章节关系图 ===== -->
+    <section class="view active" id="view-map">
+      <svg viewBox="0 0 760 520" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#7C8FE6"/>
+          </marker>
+          <radialGradient id="nodeSheen" cx="35%" cy="30%" r="80%">
+            <stop offset="0%" stop-color="#ffffff" stop-opacity=".28"/>
+            <stop offset="60%" stop-color="#ffffff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+
+        <!-- 结构边：细靛灰实线 -->
+        <g stroke="#3B3560" stroke-width="1" fill="none">
+          <line x1="150" y1="120" x2="290" y2="80"/>
+          <line x1="150" y1="120" x2="200" y2="280"/>
+          <line x1="200" y1="280" x2="380" y2="230"/>
+          <line x1="380" y1="230" x2="520" y2="300"/>
+          <line x1="520" y1="300" x2="560" y2="130" opacity=".3"/>
+        </g>
+        <!-- 主题相似：虚线 -->
+        <g stroke="#585186" stroke-width="1" stroke-dasharray="5 4" fill="none">
+          <line x1="290" y1="80" x2="200" y2="280"/>
+        </g>
+        <!-- 概念共享：蓝流动曲线 -->
+        <g class="flow" stroke="#7C8FE6" stroke-width="1.5" fill="none" marker-end="url(#arrow)" opacity=".85">
+          <path d="M150,120 C240,180 300,190 380,230"/>
+          <path d="M200,280 C320,320 420,315 520,300"/>
+        </g>
+        <!-- 论证承接：紫粗实线 -->
+        <g stroke="#B08CF0" stroke-width="2.5" fill="none" opacity=".9">
+          <line x1="196" y1="292" x2="376" y2="242"/>
+          <line x1="386" y1="242" x2="514" y2="306"/>
+        </g>
+
+        <!-- 节点 -->
+        <g class="g-node">
+          <circle class="ring" cx="150" cy="120" r="33"/>
+          <circle class="main" cx="150" cy="120" r="26" fill="#6E8FE6" fill-opacity=".88"/>
+          <circle cx="150" cy="120" r="26" fill="url(#nodeSheen)"/>
+          <text class="num" x="150" y="124">1</text>
+          <text class="label" x="150" y="165">惯习</text>
+        </g>
+        <g class="g-node">
+          <circle class="ring" cx="290" cy="80" r="29"/>
+          <circle class="main" cx="290" cy="80" r="22" fill="#6E8FE6" fill-opacity=".88"/>
+          <circle cx="290" cy="80" r="22" fill="url(#nodeSheen)"/>
+          <text class="num" x="290" y="84">2</text>
+          <text class="label" x="290" y="122">场域</text>
+        </g>
+        <g class="g-node">
+          <circle class="ring" cx="200" cy="280" r="31"/>
+          <circle class="main" cx="200" cy="280" r="24" fill="#9B7BE8" fill-opacity=".88"/>
+          <circle cx="200" cy="280" r="24" fill="url(#nodeSheen)"/>
+          <text class="num" x="200" y="284">3</text>
+          <text class="label" x="200" y="325">资本</text>
+        </g>
+        <g class="g-node sel">
+          <circle class="ring" cx="380" cy="230" r="39"/>
+          <circle class="main" cx="380" cy="230" r="30" fill="#9B7BE8"/>
+          <circle cx="380" cy="230" r="30" fill="url(#nodeSheen)"/>
+          <text class="num" x="380" y="234">4</text>
+          <text class="label" x="380" y="282">实践感</text>
+        </g>
+        <g class="g-node ghost">
+          <circle class="ring" cx="520" cy="300" r="27"/>
+          <circle class="main" cx="520" cy="300" r="20" fill="#9B7BE8"/>
+          <circle cx="520" cy="300" r="20" fill="url(#nodeSheen)"/>
+          <text class="num" x="520" y="304">5</text>
+          <text class="label" x="520" y="338">策略</text>
+        </g>
+        <g class="g-node ghost">
+          <circle class="ring" cx="560" cy="130" r="27"/>
+          <circle class="main" cx="560" cy="130" r="20" fill="#B79FEF"/>
+          <circle cx="560" cy="130" r="20" fill="url(#nodeSheen)"/>
+          <text class="num" x="560" y="134">6</text>
+          <text class="label" x="560" y="172">反思社会学</text>
+        </g>
+        <g class="g-node ghost">
+          <circle class="ring" cx="650" cy="210" r="29"/>
+          <circle class="main" cx="650" cy="210" r="22" fill="#B79FEF"/>
+          <circle cx="650" cy="210" r="22" fill="url(#nodeSheen)"/>
+          <text class="num" x="650" y="214">7</text>
+          <text class="label" x="650" y="252">象征资本</text>
+        </g>
+        <g class="g-node ghost">
+          <circle class="ring" cx="610" cy="380" r="27"/>
+          <circle class="main" cx="610" cy="380" r="20" fill="#B79FEF"/>
+          <circle cx="610" cy="380" r="20" fill="url(#nodeSheen)"/>
+          <text class="num" x="610" y="384">8</text>
+          <text class="label" x="610" y="418">符号暴力</text>
+        </g>
+      </svg>
+
+      <!-- 左上：浮动词云缩略 -->
+      <div class="float-cloud hud">
+        <h5>当前范围 · 高频词</h5>
+        <div class="cloud-words">
+          <span style="font-size:15px">实践感</span>
+          <span style="font-size:12px">惯习</span>
+          <span style="font-size:13px">场域</span>
+          <span style="font-size:11px">资本</span>
+          <span style="font-size:12px">策略</span>
+          <span style="font-size:10px">身体</span>
+        </div>
+      </div>
+
+      <!-- 左下：图例筛选 -->
+      <div class="legend hud">
+        <div class="legend-item"><span class="legend-line" style="border-top:1.5px solid #3B3560"></span>结构关系</div>
+        <div class="legend-item"><span class="legend-line" style="border-top:1.5px dashed #585186"></span>主题相似</div>
+        <div class="legend-item"><span class="legend-line" style="border-top:1.5px solid #7C8FE6"></span>概念共享</div>
+        <div class="legend-item"><span class="legend-line" style="border-top:2.5px solid #B08CF0"></span>论证承接</div>
+      </div>
+
+      <div class="hint">结构预习：先判断哪些章是核心论证链、哪些是可跳读的支线，再决定阅读顺序。</div>
+      <div class="view-tools">
+        <button class="tool-btn" title="放大">＋</button>
+        <button class="tool-btn" title="缩小">－</button>
+        <button class="tool-btn" title="适配画布">⤢</button>
+      </div>
+    </section>
+
+    <!-- ===== 视图：径向脉络图 ===== -->
+    <section class="view" id="view-radial">
+      <svg viewBox="0 0 760 520" preserveAspectRatio="xMidYMid meet">
+        <!-- 扇区底色：三部 -->
+        <path d="M380,260 L380,80 A180,180 0 0 1 536,170 Z" fill="rgba(110,143,230,.08)"/>
+        <path d="M380,260 L536,170 A180,180 0 0 1 470,428 Z" fill="rgba(155,123,232,.08)"/>
+        <path d="M380,260 L470,428 A180,180 0 0 1 380,80 Z" fill="rgba(183,159,239,.06)"/>
+        <!-- 支线环带 -->
+        <circle cx="380" cy="260" r="70" fill="none" stroke="#3D3468" stroke-width="14" opacity=".5"/>
+        <circle cx="380" cy="260" r="115" fill="none" stroke="#3D3468" stroke-width="14" opacity=".35"/>
+        <circle cx="380" cy="260" r="160" fill="none" stroke="#3D3468" stroke-width="14" opacity=".25"/>
+        <!-- 活跃度弧段（主线） -->
+        <path d="M380,190 A70,70 0 0 1 430,300" fill="none" stroke="#B08CF0" stroke-width="14" opacity=".8"/>
+        <path d="M430,300 A70,70 0 0 1 330,305" fill="none" stroke="#B08CF0" stroke-width="14" opacity=".5"/>
+        <!-- 外环章节节点 -->
+        <g>
+          <circle cx="380" cy="80" r="13" fill="#6E8FE6"/><text class="radial-label" x="380" y="55">1 惯习</text>
+          <circle cx="495" cy="120" r="13" fill="#6E8FE6"/><text class="radial-label" x="525" y="112">2 场域</text>
+          <circle cx="536" cy="215" r="13" fill="#9B7BE8"/><text class="radial-label" x="575" y="218">3 资本</text>
+          <circle cx="500" cy="325" r="15" fill="#9B7BE8"/><text class="radial-label" x="535" y="345">4 实践感</text>
+          <circle cx="400" cy="410" r="12" fill="#9B7BE8" opacity=".4"/><text class="radial-label" x="400" y="445" opacity=".5">5 策略</text>
+          <circle cx="290" cy="385" r="12" fill="#B79FEF" opacity=".35"/><text class="radial-label" x="255" y="400" opacity=".5">6 反思</text>
+          <circle cx="235" cy="290" r="12" fill="#B79FEF" opacity=".35"/><text class="radial-label" x="195" y="293" opacity=".5">7 象征资本</text>
+          <circle cx="265" cy="180" r="12" fill="#B79FEF" opacity=".35"/><text class="radial-label" x="220" y="172" opacity=".5">8 符号暴力</text>
+        </g>
+        <circle cx="380" cy="260" r="5" fill="#F0EDFB"/>
+      </svg>
+      <div class="hint">脉络视图：沿起—承—转—合观察全书节奏；外环为阅读顺序，内环为论证支线活跃度。</div>
+      <div class="view-tools">
+        <button class="tool-btn">顺序</button>
+        <button class="tool-btn">弧线</button>
+        <button class="tool-btn">密度</button>
+      </div>
+    </section>
+
+    <!-- ===== 视图：概念网络 ===== -->
+    <section class="view" id="view-concept">
+      <svg viewBox="0 0 760 520" preserveAspectRatio="xMidYMid meet">
+        <g stroke="#3D3468" stroke-width="1" fill="none" opacity=".7">
+          <line x1="300" y1="220" x2="180" y2="140"/>
+          <line x1="300" y1="220" x2="460" y2="150"/>
+          <line x1="300" y1="220" x2="380" y2="330"/>
+          <line x1="180" y1="140" x2="150" y2="250"/>
+          <line x1="460" y1="150" x2="540" y2="280"/>
+          <line x1="380" y1="330" x2="540" y2="280"/>
+          <line x1="460" y1="150" x2="520" y2="120"/>
+          <line x1="300" y1="220" x2="220" y2="320"/>
+          <line x1="380" y1="330" x2="430" y2="240"/>
+        </g>
+        <g class="g-node sel">
+          <circle class="ring" cx="300" cy="220" r="38"/>
+          <circle class="main" cx="300" cy="220" r="30" fill="#6E8FE6"/>
+          <circle cx="300" cy="220" r="30" fill="url(#nodeSheen)"/>
+          <text class="label" x="300" y="268">惯习</text>
+        </g>
+        <g class="g-node"><circle class="ring" cx="180" cy="140" r="29"/><circle class="main" cx="180" cy="140" r="22" fill="#6E8FE6" fill-opacity=".8"/><circle cx="180" cy="140" r="22" fill="url(#nodeSheen)"/><text class="label" x="180" y="178">场域</text></g>
+        <g class="g-node"><circle class="ring" cx="460" cy="150" r="31"/><circle class="main" cx="460" cy="150" r="24" fill="#9B7BE8" fill-opacity=".8"/><circle cx="460" cy="150" r="24" fill="url(#nodeSheen)"/><text class="label" x="460" y="192">资本</text></g>
+        <g class="g-node"><circle class="ring" cx="380" cy="330" r="30"/><circle class="main" cx="380" cy="330" r="23" fill="#9B7BE8" fill-opacity=".8"/><circle cx="380" cy="330" r="23" fill="url(#nodeSheen)"/><text class="label" x="380" y="371">实践感</text></g>
+        <g class="g-node"><circle class="ring" cx="540" cy="280" r="24"/><circle class="main" cx="540" cy="280" r="17" fill="#9B7BE8" fill-opacity=".7"/><circle cx="540" cy="280" r="17" fill="url(#nodeSheen)"/><text class="label" x="540" y="312">策略</text></g>
+        <g class="g-node ghost"><circle class="ring" cx="520" cy="120" r="25"/><circle class="main" cx="520" cy="120" r="18" fill="#B79FEF"/><circle cx="520" cy="120" r="18" fill="url(#nodeSheen)"/><text class="label" x="520" y="154">象征资本</text></g>
+        <g class="g-node ghost"><circle class="ring" cx="220" cy="320" r="25"/><circle class="main" cx="220" cy="320" r="18" fill="#B79FEF"/><circle cx="220" cy="320" r="18" fill="url(#nodeSheen)"/><text class="label" x="220" y="354">符号暴力</text></g>
+        <g class="g-node"><circle class="ring" cx="150" cy="250" r="22"/><circle class="main" cx="150" cy="250" r="15" fill="#6E8FE6" fill-opacity=".6"/><circle cx="150" cy="250" r="15" fill="url(#nodeSheen)"/><text class="label" x="150" y="280">身体感</text></g>
+        <g class="g-node"><circle class="ring" cx="430" cy="240" r="21"/><circle class="main" cx="430" cy="240" r="14" fill="#9B7BE8" fill-opacity=".6"/><circle cx="430" cy="240" r="14" fill="url(#nodeSheen)"/><text class="label" x="430" y="270">信念</text></g>
+      </svg>
+      <div class="hint">概念网络：节点大小 = 全书出现频次，颜色 = 首次出现的部；点击概念可回链原文出现位置。</div>
+    </section>
+
+    <!-- ===== 视图：词云 ===== -->
+    <section class="view" id="view-cloud">
+      <div class="cloud-stage">
+        <div class="cloud-panel hud">
+          <h4>全书高频主题</h4>
+          <div class="big-cloud">
+            <span style="font-size:26px;color:#F0EDFB">实践感</span>
+            <span style="font-size:21px;color:#6E8FE6">惯习</span>
+            <span style="font-size:19px;color:#9B7BE8">场域</span>
+            <span style="font-size:17px;color:#B79FEF">资本</span>
+            <span style="font-size:15px;color:#AAA2C9">策略</span>
+            <span style="font-size:14px;color:#AAA2C9">身体</span>
+            <span style="font-size:13px;color:#6E8FE6">分类图式</span>
+            <span style="font-size:12px;color:#AAA2C9">时机</span>
+            <span style="font-size:13px;color:#9B7BE8">象征</span>
+            <span style="font-size:11px;color:#716A93">困顿</span>
+            <span style="font-size:12px;color:#AAA2C9">节奏</span>
+            <span style="font-size:11px;color:#716A93">反应</span>
+          </div>
+        </div>
+        <div class="cloud-panel hud">
+          <h4>跨章关键词对比 · 第 3 章 / 第 4 章</h4>
+          <div class="cmp">
+            <div class="cmp-col">
+              <h5>第 3 章 · 资本</h5>
+              <div class="mini-cloud">
+                <span style="font-size:16px">资本</span>
+                <span class="share" style="font-size:13px">惯习</span>
+                <span class="share" style="font-size:12px">场域</span>
+                <span style="font-size:11px">分配</span>
+                <span style="font-size:10px">再生产</span>
+              </div>
+            </div>
+            <div class="cmp-col">
+              <h5>第 4 章 · 实践感</h5>
+              <div class="mini-cloud">
+                <span style="font-size:17px">实践感</span>
+                <span class="share" style="font-size:13px">惯习</span>
+                <span class="share" style="font-size:12px">场域</span>
+                <span style="font-size:11px">身体</span>
+                <span style="font-size:10px">时机</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== 视图：导入 / 章节树预览 ===== -->
+    <section class="view" id="view-import">
+      <div class="import-wrap">
+        <div>
+          <div class="format-grid">
+            <div class="fmt">
+              <span class="f-no">F01</span>
+              <span class="f-level lv-best">推荐 · 最佳</span>
+              <div class="f-name">EPUB</div>
+              <div class="f-desc">读取 NCX / nav 目录，保留部—章—节结构。</div>
+            </div>
+            <div class="fmt">
+              <span class="f-no">F02</span>
+              <span class="f-level lv-good">推荐 · 次优</span>
+              <div class="f-name">Markdown</div>
+              <div class="f-desc">按 # / ## / ### 标题层级切分章节。</div>
+            </div>
+            <div class="fmt">
+              <span class="f-no">F03</span>
+              <span class="f-level lv-base">基础支持</span>
+              <div class="f-name">TXT</div>
+              <div class="f-desc">启发式切分，需在章节树预览中手动校正。</div>
+            </div>
+            <div class="fmt">
+              <span class="f-no">F04</span>
+              <span class="f-level lv-cond">有条件支持</span>
+              <div class="f-name">PDF</div>
+              <div class="f-desc">仅含文本层；扫描版需先 OCR 再导入。</div>
+            </div>
+          </div>
+          <div class="detect">
+            已检测到：<b>《实践感》.epub</b><br>
+            格式：EPUB · 目录来源 NCX/nav · 编码 UTF-8<br>
+            <span style="color:var(--text-3)">DOCX / MOBI / AZW3 / HTML 暂不支持，请先转为 EPUB 或 Markdown。</span>
+          </div>
+        </div>
+        <div class="tree-preview hud">
+          <div class="tp-head">
+            <h4>章节树预览 · 确认后进入完整解析</h4>
+            <span>可手动合并 / 拆分</span>
+          </div>
+          <div class="tp-row"><span class="tp-no">01</span><span class="tp-name">惯习</span><span class="tp-pg">32 段</span><span class="conf conf-h">置信度 高</span><span class="tp-ops"><button>合并</button><button>拆分</button></span></div>
+          <div class="tp-row"><span class="tp-no">02</span><span class="tp-name">场域</span><span class="tp-pg">28 段</span><span class="conf conf-h">置信度 高</span><span class="tp-ops"><button>合并</button><button>拆分</button></span></div>
+          <div class="tp-row"><span class="tp-no">03</span><span class="tp-name">资本</span><span class="tp-pg">41 段</span><span class="conf conf-h">置信度 高</span><span class="tp-ops"><button>合并</button><button>拆分</button></span></div>
+          <div class="tp-row"><span class="tp-no">04</span><span class="tp-name">实践感</span><span class="tp-pg">47 段</span><span class="conf conf-m">置信度 中</span><span class="tp-ops"><button>合并</button><button>拆分</button></span></div>
+          <div class="tp-row"><span class="tp-no">05</span><span class="tp-name">策略</span><span class="tp-pg">19 段</span><span class="conf conf-m">置信度 中</span><span class="tp-ops"><button>合并</button><button>拆分</button></span></div>
+          <div class="tp-row"><span class="tp-no">06</span><span class="tp-name">反思社会学</span><span class="tp-pg">24 段</span><span class="conf conf-h">置信度 高</span><span class="tp-ops"><button>合并</button><button>拆分</button></span></div>
+
+          <div class="parse-progress">
+            <div class="pp-row"><span>结构层 · 目录与切分</span><span class="pp-bar"><i style="width:100%;background:var(--n-blue)"></i></span><span class="pp-state">✓ 3s 完成</span></div>
+            <div class="pp-row"><span>概念层 · 识别与共指消解</span><span class="pp-bar"><i style="width:62%;background:var(--n-violet)"></i></span><span class="pp-state">进行中 62%</span></div>
+            <div class="pp-row"><span>关系层 · 章节关系推断</span><span class="pp-bar"><i style="width:0%"></i></span><span class="pp-state">排队中</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 右侧面板（上下文敏感） ============ -->
+  <aside class="right">
+
+    <!-- 概览态 -->
+    <div class="panel active" id="panel-overview">
+      <div class="panel-head">本书概览 <em>OVERVIEW</em></div>
+      <div class="stat-grid">
+        <div class="stat"><b>08</b><span>章节</span></div>
+        <div class="stat"><b>24</b><span>概念</span></div>
+        <div class="stat"><b>31</b><span>关系</span></div>
+        <div class="stat"><b>47%</b><span>阅读进度</span></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="row"><span>已读进度</span><span>第 4 章 · 段 12/47</span></div>
+        <div class="bar"><i style="width:47%"></i></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="row"><span>解析状态</span><span>概念层进行中</span></div>
+        <div class="bar"><i style="width:62%;background:var(--n-blue)"></i></div>
+      </div>
+    </div>
+
+    <!-- 章节卡 -->
+    <div class="panel" id="panel-chapter">
+      <span class="ch-tag">● 第 4 章 · 当前阅读</span>
+      <div class="ch-title">实践感</div>
+      <div class="ch-meta">
+        <span>篇幅 <b>38 页</b></span>
+        <span>概念密度 <b>12</b></span>
+        <span>置信度 <b style="color:var(--n-lavender)">中</b></span>
+      </div>
+
+      <div class="section-label">本章摘要（抽取式）</div>
+      <p style="font-size:12px;color:var(--text-2);line-height:1.8">
+        实践感体现为身体对场域的直接把握：行动者依据内化的分类图式，在节奏与时机中作出得体反应；当惯习与新处境错位，原有实践产生困顿并迫使图式调整。
+      </p>
+
+      <div class="section-label">本章关键词</div>
+      <div class="kw">
+        <span>惯习</span><span>场域</span><span>资本</span><span>实践感</span>
+      </div>
+
+      <div class="section-label">词云缩略</div>
+      <div class="mini-cloud">
+        <span style="font-size:15px">实践感</span>
+        <span style="font-size:12px">惯习</span>
+        <span style="font-size:13px">身体</span>
+        <span style="font-size:11px">时机</span>
+        <span style="font-size:12px">策略</span>
+      </div>
+
+      <div class="section-label">关联章节（按关系类型）</div>
+      <div class="rel-list">
+        <div class="rel" data-panel="relation">
+          <span class="r-ic">⤳</span>
+          <div class="r-main">
+            <div class="r-t">第 2 章 · 场域</div>
+            <div class="r-d">共享概念：惯习、场域</div>
+          </div>
+          <span class="r-type">概念共享</span>
+        </div>
+        <div class="rel" data-panel="relation">
+          <span class="r-ic">⤳</span>
+          <div class="r-main">
+            <div class="r-t">第 3 章 · 资本</div>
+            <div class="r-d">为本文提供前提概念「资本」</div>
+          </div>
+          <span class="r-type" style="color:var(--n-violet)">论证承接</span>
+        </div>
+        <div class="rel" data-panel="relation">
+          <span class="r-ic">⤳</span>
+          <div class="r-main">
+            <div class="r-t">第 7 章 · 象征资本</div>
+            <div class="r-d">主题相似度 0.72（推断关系）</div>
+          </div>
+          <span class="r-type" style="color:var(--text-3)">主题相似</span>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <button class="btn primary">回到原文</button>
+        <button class="btn">在图谱中聚焦</button>
+      </div>
+    </div>
+
+    <!-- 概念卡 -->
+    <div class="panel" id="panel-concept">
+      <div class="concept-name">惯习</div>
+      <div class="concept-en">Habitus · 首次出现：第 2 章 · 段 14</div>
+      <div class="ch-meta">
+        <span>全书出现 <b>9 次</b></span>
+        <span>分布 <b>5 章</b></span>
+      </div>
+
+      <div class="section-label">出现索引（均可回原文）</div>
+      <div class="idx-list">
+        <div class="idx"><span>第 2 章 · 段 14</span><span class="cnt">定义</span><span class="arr">▸</span></div>
+        <div class="idx"><span>第 3 章 · 段 7</span><span class="cnt">关联资本</span><span class="arr">▸</span></div>
+        <div class="idx"><span>第 4 章 · 段 2</span><span class="cnt">当前章</span><span class="arr">▸</span></div>
+        <div class="idx"><span>第 5 章 · 段 19</span><span class="cnt">策略</span><span class="arr">▸</span></div>
+        <div class="idx"><span>第 7 章 · 段 5</span><span class="cnt">象征层面</span><span class="arr">▸</span></div>
+      </div>
+
+      <div class="section-label">关联概念</div>
+      <div class="kw">
+        <span>场域</span><span>资本</span><span>实践感</span>
+      </div>
+
+      <div class="card-actions">
+        <button class="btn primary">对比首末出现</button>
+      </div>
+    </div>
+
+    <!-- 关系详情 -->
+    <div class="panel" id="panel-relation">
+      <div class="panel-head">关系详情 <em>RELATION</em></div>
+      <div class="rel-end">
+        <span class="dot" style="background:var(--n-violet)"></span>
+        <div><div class="t">第 4 章 · 实践感</div><div class="s">当前选中</div></div>
+      </div>
+      <div class="rel-mid">⇅ 论证承接 · 推断关系</div>
+      <div class="rel-end">
+        <span class="dot" style="background:var(--n-violet)"></span>
+        <div><div class="t">第 3 章 · 资本</div><div class="s">前提概念来源</div></div>
+      </div>
+      <div class="section-label">推断依据</div>
+      <div style="font-size:12px;color:var(--text-2);line-height:1.8">
+        章末论述信号与章首概念流向衔接；两端共享概念「资本」「惯习」。本关系为算法推断，已标注依据，可手动削弱或隐藏。
+      </div>
+      <div class="card-actions">
+        <button class="btn primary">并排对比两端原文</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ 底部抽屉：原文阅读器 ============ -->
+  <footer class="reader" id="reader">
+    <div class="reader-head">
+      <span class="now">第 4 章 · 实践感</span>
+      <span class="prog">段落 12 / 47</span>
+      <span style="color:var(--line-2)">|</span>
+      <span style="color:var(--text-3)">概念锚点以虚线下划线标记</span>
+      <div class="spacer"></div>
+      <button class="tool-btn" id="readerToggle" title="收起 / 展开">—</button>
+    </div>
+    <div class="reader-body" id="readerBody">
+      <div class="reader-text">
+        <p>实践感是身体对<span class="anchor">场域</span>的直接把握。行动者在<span class="anchor">惯习</span>的生成结构中获得一套分类图式，使那些未被明言的<span class="anchor">资本</span>分配，在当下处境里转化为得体的应对。</p>
+        <p>与<span class="anchor">场域</span>的静态描述不同，<span class="anchor">实践感</span>强调时间性：策略并非事先计算，而是在节奏与时机中展开的反应。</p>
+        <div class="sel-block">
+          <div class="float-toolbar">
+            <button>高亮</button><button>划线</button><button>批注</button><button>标记为概念</button>
+          </div>
+          <p><span class="sel">当</span><span class="anchor">惯习</span><span class="sel">与新的场域要求发生错位，原有实践便产生困顿，进而迫使行动者调整其分类图式。</span></p>
+        </div>
+      </div>
+      <div class="margin-notes">
+        <div class="note">
+          <div class="n-tag">批注 · 划线</div>
+          此处定义与第 2 章略有偏移：第 2 章强调沉淀生成，此处强调错位后的调整。
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* ===== 视图路由（hash） ===== */
+const viewPanels = {
+  map:['panel-chapter'],
+  radial:['panel-overview'],
+  concept:['panel-concept'],
+  cloud:['panel-overview'],
+  import:['panel-overview']
+};
+const tabs = document.querySelectorAll('#viewTabs .tab');
+const views = document.querySelectorAll('.view');
+
+function activate(view){
+  tabs.forEach(t=>t.classList.toggle('active', t.dataset.view===view));
+  views.forEach(v=>v.classList.toggle('active', v.id==='view-'+view));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  (viewPanels[view]||['panel-overview']).forEach(id=>{
+    const el=document.getElementById(id); if(el) el.classList.add('active');
+  });
+  document.getElementById('reader').style.display = view==='import' ? 'none' : 'flex';
+  location.hash = view;
+}
+tabs.forEach(t=>t.addEventListener('click',()=>activate(t.dataset.view)));
+
+/* 右侧关系卡演示：点击关联行切换到关系详情 */
+document.querySelectorAll('.rel').forEach(r=>{
+  r.addEventListener('click',()=>{
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-relation').classList.add('active');
+  });
+});
+
+/* 进度门控开关 */
+document.getElementById('gateSwitch').addEventListener('click',function(){
+  this.classList.toggle('on');
+});
+
+/* 阅读器收起 / 展开 */
+let readerOpen = true;
+document.getElementById('readerToggle').addEventListener('click',function(){
+  readerOpen=!readerOpen;
+  document.getElementById('readerBody').style.display = readerOpen?'':'none';
+  this.textContent = readerOpen?'—':'+';
+});
+
+/* 初始 hash */
+const initial = location.hash.replace('#','');
+activate(viewPanels[initial]?initial:'map');
+</script>
+</body>
+</html>
